@@ -1,13 +1,24 @@
 <Application x:Class="SimplePPSX.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="http://schemas.modernwpf.com/2019">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <!-- Fluent / WinUI look: theme resources plus every control style -->
-        <ui:ThemeResources />
-        <ui:XamlControlsResources />
+        <!--
+          MahApps.Metro: window chrome (MetroWindow / Clean window) and the
+          light / dark theme engine for the settings window, plus styled
+          controls (ToggleSwitch, NumericUpDown, ProgressRing) for the few
+          surviving platform controls. The theme dictionaries resolve the
+          accent brushes the library's own styles read; the app's own chrome
+          keeps using the Toolbar* brush set stamped from ToolbarTheme.
+
+          The exact theme (Light.Cobalt / Dark.Cobalt) is switched at runtime
+          from the stored system / light / dark setting - see ToolbarTheme.
+        -->
+        <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Cobalt.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Cobalt.xaml" />
         <!--
           Toolbar and thumbnail panel styles, including the backdrop brushes.
           Merged at application level rather than per window: ToolbarAppearance only
@@ -16,10 +27,12 @@
         -->
         <ResourceDictionary Source="pack://application:,,,/SimplePPSX;component/Style_/ToolbarStyle.xaml" />
         <!--
-          Must stay last: WPF searches merged dictionaries from last to first, so this
-          one overrides the corner radii ModernWpf ships with, plus the few templates
-          that hard code a radius. Same approach as SimpleRollCall, see the notes
-          inside SquareCorners.xaml.
+          Must stay last: WPF searches merged dictionaries from last to first, so
+          this one overrides the library corner radii and every template that
+          hard codes one. Same approach as SimpleRollCall, see the notes inside
+          SquareCorners.xaml. Its head also declares the theme-key compat layer -
+          the Button* / ToolTip* / ScrollBar* keys the removed ModernWpfUI used
+          to supply - which ToolbarTheme.Apply re-stamps for the dark theme.
         -->
         <ResourceDictionary Source="pack://application:,,,/SimplePPSX;component/Style_/SquareCorners.xaml" />
       </ResourceDictionary.MergedDictionaries>

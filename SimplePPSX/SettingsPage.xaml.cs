@@ -2,8 +2,7 @@ using System;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using ModernWpf;
-using ModernWpf.Controls;
+using MahApps.Metro.Controls;
 
 namespace SimplePPSX
 {
@@ -53,10 +52,13 @@ namespace SimplePPSX
 			this.PreloadSwitch.IsOn = ViewHelper.IsPreloadEnabled;
 			this.PrefetchSwitch.IsOn = ViewHelper.IsPrefetchEnabled;
 			this.SelectTheme(ViewHelper.ThemeMode);
+			this.SelectLanguage(ViewHelper.LanguageMode);
 			this.SelectThumbnailExportHeight(ViewHelper.ThumbnailExportHeight);
 			this.LogSwitch.IsOn = ViewHelper.IsLogEnabled;
 			this.SelectLogAutoCleanThreshold(ViewHelper.LogAutoCleanThreshold);
 			this.RefreshLogSizeText();
+			this.SidebarsIdleSecondsBox.Value = ViewHelper.SidebarsIdleSeconds;
+			this.SidebarsIdleOpacityBox.Value = ViewHelper.SidebarsIdleOpacityPercent;
 
 			double percent = ToolbarAppearance.OpacityPercent;
 			this.OpacitySlider.Value = percent;
@@ -80,7 +82,7 @@ namespace SimplePPSX
 			this._loading = true;
 			this.AutoStartSwitch.IsOn = !target;
 			this._loading = false;
-			this.ShowHint("Could not update the startup entry. Please check your registry permissions.");
+			this.ShowHint(Loc.T("StartupAutoStartFailed"));
 		}
 
 		// ================= preload =================
@@ -176,11 +178,48 @@ namespace SimplePPSX
 			ComboBoxItem selected = this.ThemeComboBox.SelectedItem as ComboBoxItem;
 			string mode = selected != null && selected.Tag is string ? (string)selected.Tag : ToolbarTheme.ModeSystem;
 			ViewHelper.ThemeMode = mode;
-			ThemeManager.Current.ApplicationTheme = ToolbarTheme.ToApplicationTheme(mode);
-			// The brush set lives in the application resources and is stamped
-			// from code, so restamp it here too - the windows' actual-theme
-			// handler does it as well, and the second write is the same values.
+			// Two writes, both safe to double-run: the MahApps theme for whatever
+			// library control reads it (the settings window's chrome and the
+			// toggle switches), and this app's own brush set.
+			ToolbarTheme.SwitchMahAppsTheme();
 			ToolbarTheme.Apply();
+		}
+
+		// ================= language =================
+
+		/// <summary>Highlights the item matching the stored language; unknown falls back to system.</summary>
+		private void SelectLanguage(string mode)
+		{
+			foreach (object item in this.LanguageComboBox.Items)
+			{
+				ComboBoxItem box = item as ComboBoxItem;
+				if (box != null && string.Equals(box.Tag as string, mode, StringComparison.OrdinalIgnoreCase))
+				{
+					this.LanguageComboBox.SelectedItem = box;
+					return;
+				}
+			}
+			this.LanguageComboBox.SelectedIndex = 0;
+		}
+
+		private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+		{
+			if (this._loading)
+			{
+				return;
+			}
+			ComboBoxItem selected = this.LanguageComboBox.SelectedItem as ComboBoxItem;
+			string mode = selected != null && selected.Tag is string ? (string)selected.Tag : Loc.ModeSystem;
+			if (string.Equals(mode, ViewHelper.LanguageMode, StringComparison.OrdinalIgnoreCase))
+			{
+				return;
+			}
+			// Saved now, applied at the next launch: the strings the open
+			// windows already resolved from the resx store stay as they are -
+			// there is no live re-resolution in WPF, and rebuilding the whole
+			// UI for it is not worth it.
+			ViewHelper.LanguageMode = mode;
+			this.ShowHint(Loc.T("LanguageChangedHint"));
 		}
 
 		// ================= opacity =================
@@ -199,16 +238,25 @@ namespace SimplePPSX
 			ToolbarAppearance.SetOpacityPercent(e.NewValue);
 		}
 
-		private void OpacityNumberBox_ValueChanged(object sender, NumberBoxValueChangedEventArgs e)
+		// MahApps' NumericUpDown: Value is a nullable double and ValueChanged
+		// carries RoutedPropertyChangedEventArgs<double?>. A null Value means the
+		// text box holds something that is not a number yet - ignore it and wait
+		// for the next change.
+		private void OpacityNumberBox_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double?> e)
 		{
-			if (this._loading || e.NewValue < 0)
+			if (this._loading || this.OpacityNumberBox.Value == null)
+			{
+				return;
+			}
+			double value = this.OpacityNumberBox.Value.Value;
+			if (value < 0)
 			{
 				return;
 			}
 			this._loading = true;
-			this.OpacitySlider.Value = e.NewValue;
+			this.OpacitySlider.Value = value;
 			this._loading = false;
-			ToolbarAppearance.SetOpacityPercent(e.NewValue);
+			ToolbarAppearance.SetOpacityPercent(value);
 		}
 
 		private void ResetOpacityButton_Click(object sender, RoutedEventArgs e)
@@ -218,6 +266,40 @@ namespace SimplePPSX
 			this.OpacityNumberBox.Value = this.OpacitySlider.Value;
 			this._loading = false;
 			ToolbarAppearance.Opacity = ToolbarAppearance.DefaultOpacity;
+		}
+
+		// ================= side toolbars: idle dim =================
+
+		// Both boxes follow the same _loading pattern as the opacity pair: the
+		// value written into them at load time raises ValueChanged, and the
+		// handler must not treat the app's own write as the user's.
+
+		private void SidebarsIdleSecondsBox_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double?> e)
+		{
+			if (this._loading || this.SidebarsIdleSecondsBox.Value == null)
+			{
+				return;
+			}
+			int seconds = (int)Math.Round(this.SidebarsIdleSecondsBox.Value.Value);
+			if (seconds == ViewHelper.SidebarsIdleSeconds)
+			{
+				return;
+			}
+			ViewHelper.SidebarsIdleSeconds = seconds;
+		}
+
+		private void SidebarsIdleOpacityBox_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double?> e)
+		{
+			if (this._loading || this.SidebarsIdleOpacityBox.Value == null)
+			{
+				return;
+			}
+			int percent = (int)Math.Round(this.SidebarsIdleOpacityBox.Value.Value);
+			if (percent == ViewHelper.SidebarsIdleOpacityPercent)
+			{
+				return;
+			}
+			ViewHelper.SidebarsIdleOpacityPercent = percent;
 		}
 
 		// ================= logs =================
@@ -291,20 +373,14 @@ namespace SimplePPSX
 			}
 		}
 
-		/// <summary>One-off notice, shown with ModernWpfUI's ContentDialog.</summary>
+		// A plain system MessageBox: the window it used to hang off was a
+		// ModernWpf ContentDialog, which needs a live MetroWindow plumbing that
+		// is not worth keeping for a one-line notice.
 		private void ShowHint(string message)
 		{
-			ContentDialog dialog = new ContentDialog();
-			if (this._owner != null)
-			{
-				dialog.Owner = this._owner;
-			}
-			dialog.Title = "提示";
-			dialog.Content = message;
-			dialog.CloseButtonText = "知道了";
 			try
 			{
-				dialog.ShowAsync();
+				MessageBox.Show(message, Loc.T("HintTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
 			}
 			catch (Exception)
 			{

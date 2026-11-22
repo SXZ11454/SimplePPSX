@@ -46,50 +46,13 @@
 			</ResourceDictionary.MergedDictionaries>
 
 			<!--
-			  After seven seconds without a page change the side toolbars dim down to
-			  30% opacity. Only the opacity changes, the position stays where the
-			  placement says it is.
+			  The side toolbars' idle dim is NOT a storyboard any more. It is driven
+			  from code: a timer reads the system-wide last-input time (see
+			  WindowsApi.SecondsSinceLastInput), and the dim threshold and the dim
+			  target opacity are settings (ViewHelper.SidebarsIdleSeconds /
+			  SidebarsIdleOpacityPercent - see the SideToolbars block in
+			  MainWindow.xaml.cs). The centre toolbar never takes part.
 			-->
-			<Storyboard x:Key="ShowLeftCenterButtonGridStoryBoard">
-				<DoubleAnimationUsingKeyFrames Storyboard.TargetName="LeftToolbarHost" Storyboard.TargetProperty="Opacity" Completed="ShowLeftCenterButtonGrid_OnCompleted">
-					<EasingDoubleKeyFrame KeyTime="0" Value="1" />
-				</DoubleAnimationUsingKeyFrames>
-				<DoubleAnimationUsingKeyFrames Storyboard.TargetName="LeftBottomToolbarHost" Storyboard.TargetProperty="Opacity">
-					<EasingDoubleKeyFrame KeyTime="0" Value="1" />
-				</DoubleAnimationUsingKeyFrames>
-			</Storyboard>
-			<Storyboard x:Key="HiddenLeftCenterButtonGridStoryBoard">
-				<DoubleAnimationUsingKeyFrames Storyboard.TargetName="LeftToolbarHost" Storyboard.TargetProperty="Opacity">
-					<EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
-					<EasingDoubleKeyFrame KeyTime="0:0:6" Value="1" />
-					<EasingDoubleKeyFrame KeyTime="0:0:7" Value="0.3" />
-				</DoubleAnimationUsingKeyFrames>
-				<DoubleAnimationUsingKeyFrames Storyboard.TargetName="LeftBottomToolbarHost" Storyboard.TargetProperty="Opacity">
-					<EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
-					<EasingDoubleKeyFrame KeyTime="0:0:6" Value="1" />
-					<EasingDoubleKeyFrame KeyTime="0:0:7" Value="0.3" />
-				</DoubleAnimationUsingKeyFrames>
-			</Storyboard>
-			<Storyboard x:Key="ShowRightCenterButtonGridStoryBoard">
-				<DoubleAnimationUsingKeyFrames Storyboard.TargetName="RightToolbarHost" Storyboard.TargetProperty="Opacity" Completed="ShowRightCenterButtonGrid_OnCompleted">
-					<EasingDoubleKeyFrame KeyTime="0" Value="1" />
-				</DoubleAnimationUsingKeyFrames>
-				<DoubleAnimationUsingKeyFrames Storyboard.TargetName="RightBottomToolbarHost" Storyboard.TargetProperty="Opacity">
-					<EasingDoubleKeyFrame KeyTime="0" Value="1" />
-				</DoubleAnimationUsingKeyFrames>
-			</Storyboard>
-			<Storyboard x:Key="HiddenRightCenterButtonGridStoryBoard">
-				<DoubleAnimationUsingKeyFrames Storyboard.TargetName="RightToolbarHost" Storyboard.TargetProperty="Opacity">
-					<EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
-					<EasingDoubleKeyFrame KeyTime="0:0:6" Value="1" />
-					<EasingDoubleKeyFrame KeyTime="0:0:7" Value="0.3" />
-				</DoubleAnimationUsingKeyFrames>
-				<DoubleAnimationUsingKeyFrames Storyboard.TargetName="RightBottomToolbarHost" Storyboard.TargetProperty="Opacity">
-					<EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="1" />
-					<EasingDoubleKeyFrame KeyTime="0:0:6" Value="1" />
-					<EasingDoubleKeyFrame KeyTime="0:0:7" Value="0.3" />
-				</DoubleAnimationUsingKeyFrames>
-			</Storyboard>
 		</ResourceDictionary>
 	</FrameworkElement.Resources>
 

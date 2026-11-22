@@ -1,17 +1,34 @@
-<Window x:Class="SimplePPSX.SettingsWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:spx="clr-namespace:SimplePPSX"
-        xmlns:ui="http://schemas.modernwpf.com/2019"
-        ui:WindowHelper.UseModernWindowStyle="True"
-        Title="设置"
-        Height="720" Width="900"
-        MinWidth="640" MinHeight="480"
-        WindowStartupLocation="CenterScreen">
+<mah:MetroWindow x:Class="SimplePPSX.SettingsWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:spx="clr-namespace:SimplePPSX"
+                 xmlns:loc="clr-namespace:SimplePPSX"
+                 Title="{loc:Loc SettingsTitle}"
+                 Height="720" Width="900"
+                 MinWidth="640" MinHeight="480"
+                 WindowStartupLocation="CenterScreen"
+                 ShowIconOnTitleBar="False"
+                 ShowSystemMenu="False"
+                 ShowTitleBar="True"
+                 TitleBarHeight="30"
+                 TitleCharacterCasing="Normal"
+                 TitleAlignment="Left"
+                 TitleForeground="{DynamicResource PageForeground}"
+                 WindowTitleBrush="{DynamicResource PageBackground}"
+                 NonActiveWindowTitleBrush="{DynamicResource PageBackground}"
+                 GlowBrush="Transparent"
+                 NonActiveGlowBrush="Transparent"
+                 BorderThickness="1"
+                 BorderBrush="{DynamicResource PageBackground}">
     <!--
-      The settings window. The chrome is entirely ModernWpfUI: ui:WindowHelper adds
-      the title bar with its minimise / maximise / close buttons, and the content is
-      one SettingsPage.
+      The settings window. MahApps' MetroWindow with a "clean" title bar: the
+      caption is painted the same colour as the page, so only the 30px strip
+      with the title and the three buttons reads as chrome - the old
+      CleanWindowStyleKey that used to do this job was dropped in the MahApps 2
+      rewrite, so its look is written here instead, from the same parts
+      (flat caption, no icon, no glow, square corners).
+      The content is one SettingsPage.
     -->
     <spx:SettingsPage x:Name="Page" />
-</Window>
+</mah:MetroWindow>

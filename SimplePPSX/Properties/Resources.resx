@@ -58,4 +58,217 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <!--
+    The NEUTRAL resource set: Simplified Chinese. Every user-visible string of
+    the UI lives here; Resources.en.resx carries the English twin and is
+    embedded into the main assembly under culture "en". Lookup goes through
+    Loc.T / {loc:Loc} - never through the generated designer, so adding a key
+    is a resx edit only.
+  -->
+  <!-- ================= common ================= -->
+  <data name="CommonOn" xml:space="preserve">
+    <value>开</value>
+  </data>
+  <data name="CommonOff" xml:space="preserve">
+    <value>关</value>
+  </data>
+  <data name="UnitSeconds" xml:space="preserve">
+    <value>秒</value>
+  </data>
+  <!-- ================= settings window ================= -->
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="SettingsClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="HintTitle" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <!-- ================= settings: startup ================= -->
+  <data name="SectionStartup" xml:space="preserve">
+    <value>启动</value>
+  </data>
+  <data name="StartupAutoStartLabel" xml:space="preserve">
+    <value>开机自启</value>
+  </data>
+  <data name="StartupAutoStartDesc" xml:space="preserve">
+    <value>开机登录后在后台托盘运行，不显示任何窗口。</value>
+  </data>
+  <data name="StartupAutoStartFailed" xml:space="preserve">
+    <value>无法更新开机启动项，请检查注册表权限。</value>
+  </data>
+  <data name="StartupPreloadLabel" xml:space="preserve">
+    <value>提前加载空窗口</value>
+  </data>
+  <data name="StartupPreloadDesc" xml:space="preserve">
+    <value>启动时就把空窗口（含全部工具栏）建好并显示出来，它此时完全透明、什么都不显示。第一次开始放映时工具栏立刻浮出，不用再等窗口创建；进入动画也因此能真正播出来。关闭则等到打开 PowerPoint 时才创建窗口，放映前同样已加载好。</value>
+  </data>
+  <data name="StartupPrefetchLabel" xml:space="preserve">
+    <value>预获取缩略图</value>
+  </data>
+  <data name="StartupPrefetchDesc" xml:space="preserve">
+    <value>放映开始后立即在后台导出全部缩略图，第一次打开缩略图面板时列表就是完整的。关闭则在第一次打开面板时才开始导出，打开后稍等片刻列表才会填满。</value>
+  </data>
+  <data name="ThumbExportLabel" xml:space="preserve">
+    <value>缩略图导出分辨率</value>
+  </data>
+  <data name="ThumbExportLow" xml:space="preserve">
+    <value>低（270）</value>
+  </data>
+  <data name="ThumbExportMedium" xml:space="preserve">
+    <value>中（540，默认）</value>
+  </data>
+  <data name="ThumbExportHigh" xml:space="preserve">
+    <value>高（1080）</value>
+  </data>
+  <data name="ThumbExportUltra" xml:space="preserve">
+    <value>超高（2160）</value>
+  </data>
+  <data name="ThumbExportOriginal" xml:space="preserve">
+    <value>原图</value>
+  </data>
+  <data name="ThumbExportDesc" xml:space="preserve">
+    <value>写到磁盘的缩略图 JPG 文件的高度档位，宽度按幻灯片比例自动跟随；越高越清晰、文件与首次导出耗时越大。“原图”按幻灯片自身的原始尺寸导出。只影响导出，不改变屏幕上缩略图的解码方式。下次放映开始时生效。</value>
+  </data>
+  <!-- ================= settings: appearance ================= -->
+  <data name="SectionAppearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>深浅模式</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="ThemeDesc" xml:space="preserve">
+    <value>切换界面与工具栏的深浅配色。跟随系统会随 Windows 的应用颜色设置即时切换。</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>界面语言</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="LanguageChangedHint" xml:space="preserve">
+    <value>界面语言将在下次启动时生效。</value>
+  </data>
+  <!-- ================= settings: opacity ================= -->
+  <data name="SectionOpacity" xml:space="preserve">
+    <value>工具栏透明度</value>
+  </data>
+  <data name="OpacityLabel" xml:space="preserve">
+    <value>底板不透明度</value>
+  </data>
+  <data name="OpacityReset" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="OpacityDesc" xml:space="preserve">
+    <value>调节三个工具栏与缩略图面板底板的白底不透明度，描边与按钮之间的分隔线按同比例跟着变，图标本身始终保持清晰。</value>
+  </data>
+  <!-- ================= settings: idle dim ================= -->
+  <data name="SectionIdleDim" xml:space="preserve">
+    <value>边栏闲置变暗</value>
+  </data>
+  <data name="IdleSecondsLabel" xml:space="preserve">
+    <value>闲置多久变暗</value>
+  </data>
+  <data name="IdleSecondsDesc" xml:space="preserve">
+    <value>左右两边工具栏在整台电脑无任何键鼠输入达到该时长后自动变暗；有任何操作立即恢复。只算左右两栏，中间工具栏不变。0 表示不变暗。</value>
+  </data>
+  <data name="IdleOpacityLabel" xml:space="preserve">
+    <value>闲置后不透明度</value>
+  </data>
+  <data name="IdleOpacityDesc" xml:space="preserve">
+    <value>变暗后两侧工具栏的不透明度，按绝对值计算（30 就是不透明度 30%）。立即生效。</value>
+  </data>
+  <!-- ================= settings: logs ================= -->
+  <data name="SectionLogs" xml:space="preserve">
+    <value>日志</value>
+  </data>
+  <data name="LogEnabledLabel" xml:space="preserve">
+    <value>写日志</value>
+  </data>
+  <data name="LogEnabledDesc" xml:space="preserve">
+    <value>把运行过程写到日志目录的 error.txt 与 debug.txt，用于排查问题。关闭后不再写任何日志，原有文件保留不动；需要时再打开。</value>
+  </data>
+  <data name="LogCleanLabel" xml:space="preserve">
+    <value>自动清理阈值</value>
+  </data>
+  <data name="LogCleanDefault" xml:space="preserve">
+    <value>20 MB（默认）</value>
+  </data>
+  <data name="LogCleanNever" xml:space="preserve">
+    <value>不自动清理</value>
+  </data>
+  <data name="LogCleanDesc" xml:space="preserve">
+    <value>日志每次运行继续追加、只增不减，所以阈值按文件大小而不是按天计算：超过阈值的文件会在下次启动时整体清空。选“不自动清理”则永远保留，由下面的按钮手动清。</value>
+  </data>
+  <data name="LogCleanButton" xml:space="preserve">
+    <value>清理日志</value>
+  </data>
+  <data name="LogCleanNowDesc" xml:space="preserve">
+    <value>立即删除当前日志文件，下次放映重新开始记录。</value>
+  </data>
+  <data name="LogSizeKb" xml:space="preserve">
+    <value>当前日志占用 {0} KB</value>
+  </data>
+  <data name="LogSizeMb" xml:space="preserve">
+    <value>当前日志占用 {0:F1} MB</value>
+  </data>
+  <!-- ================= settings: about ================= -->
+  <data name="SectionAbout" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <!-- ================= toolbar tooltips ================= -->
+  <data name="ToolbarPreviousPage" xml:space="preserve">
+    <value>上一页</value>
+  </data>
+  <data name="ToolbarNextPage" xml:space="preserve">
+    <value>下一页</value>
+  </data>
+  <data name="ToolbarThumbnails" xml:space="preserve">
+    <value>幻灯片缩略图</value>
+  </data>
+  <data name="ToolbarPointer" xml:space="preserve">
+    <value>指针</value>
+  </data>
+  <data name="ToolbarPen" xml:space="preserve">
+    <value>画笔（再点一次选颜色）</value>
+  </data>
+  <data name="ToolbarEraser" xml:space="preserve">
+    <value>橡皮（再点一次清除全部墨迹）</value>
+  </data>
+  <data name="ToolbarFold" xml:space="preserve">
+    <value>收起工具栏</value>
+  </data>
+  <data name="ToolbarUnfold" xml:space="preserve">
+    <value>展开工具栏</value>
+  </data>
+  <data name="ToolbarExit" xml:space="preserve">
+    <value>退出放映</value>
+  </data>
+  <data name="EraserHint" xml:space="preserve">
+    <value>拖到最右清除本页笔迹</value>
+  </data>
+  <!-- ================= tray ================= -->
+  <data name="TraySettings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <!-- ================= app dialogs ================= -->
+  <data name="AppAlreadyRunningTitle" xml:space="preserve">
+    <value>已经在运行</value>
+  </data>
+  <data name="AppAlreadyRunningText" xml:space="preserve">
+    <value>SimplePPSX 已经有一个实例在运行，无需重复启动。</value>
+  </data>
 </root>

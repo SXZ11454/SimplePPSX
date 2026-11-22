@@ -104,8 +104,8 @@ namespace SimplePPSX
 
 		/// <summary>
 		/// The stored colour mode - system / light / dark. The same chain as
-		/// every other switch; applying it to ModernWpf and to the toolbar
-		/// brushes is ToolbarTheme's job.
+		/// every other switch; applying it to the library theme and to the
+		/// toolbar brushes is ToolbarTheme's job.
 		/// </summary>
 		public static string ThemeMode
 		{
@@ -134,6 +134,51 @@ namespace SimplePPSX
 			set
 			{
 				ConfigHelper.ThumbnailExportHeight = value;
+			}
+		}
+
+		/// <summary>
+		/// Seconds of system-wide no-input before the side toolbars dim (0 = off,
+		/// default 5) and the opacity they dim to, in percent, absolute (default
+		/// 30). Consumers: MainWindow's idle dim timer; the settings page prints
+		/// and edits both.
+		/// </summary>
+		public static int SidebarsIdleSeconds
+		{
+			get
+			{
+				return ConfigHelper.SidebarsIdleSeconds;
+			}
+			set
+			{
+				ConfigHelper.SidebarsIdleSeconds = value;
+			}
+		}
+
+		public static int SidebarsIdleOpacityPercent
+		{
+			get
+			{
+				return ConfigHelper.SidebarsIdleOpacityPercent;
+			}
+			set
+			{
+				ConfigHelper.SidebarsIdleOpacityPercent = value;
+			}
+		}
+
+		/// <summary>The interface language: "system" / "zh" / "en". Consumed by
+		/// <see cref="Loc.ApplyLanguage"/> at start-up; written by the settings
+		/// page's language combo.</summary>
+		public static string LanguageMode
+		{
+			get
+			{
+				return ConfigHelper.LanguageMode;
+			}
+			set
+			{
+				ConfigHelper.LanguageMode = value;
 			}
 		}
 

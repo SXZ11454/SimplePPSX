@@ -136,9 +136,6 @@ namespace SimplePPSX
 		{
 			this.InitializeComponent();
 			base.DataContext = this;
-			// Keep watching the theme for as long as this window lives, so a light/dark
-			// switch re-squares the corner radii and re-registers the toolbar brushes.
-			ThemeRadiusFix.Watch(this);
 			this.UpdateTimer = new DispatcherTimer
 			{
 				Interval = TimeSpan.FromMilliseconds(MainWindow.TimerSpan)
@@ -149,6 +146,14 @@ namespace SimplePPSX
 				Interval = TimeSpan.FromMilliseconds(MainWindow.ReleaseTimerSpan)
 			};
 			this._releaseTimer.Tick += this.ReleaseTimerTick;
+			// The side toolbars' idle dim: half a second is granular enough for a
+			// "no input for N seconds" readout - see the SideToolbarsIdleDim block.
+			this._idleDimTimer = new DispatcherTimer
+			{
+				Interval = TimeSpan.FromMilliseconds(500)
+			};
+			this._idleDimTimer.Tick += this.SideToolbarsIdleDimTick;
+			this._idleDimTimer.Start();
 			base.Loaded += this.MainWindow_Loaded;
 			base.PreviewKeyDown += this.MainWindow_KeyDown;
 			base.SizeChanged += this.MainWindow_SizeChanged;
@@ -355,6 +360,12 @@ namespace SimplePPSX
 		/// <summary>Visibility and zero opacity for the five toolbar hosts.</summary>
 		private void SetEntryHostsPrepared(bool prepared)
 		{
+			// The idle dim's state flag is cleared with the clocks: the entry reset
+			// is about to write the hosts' base opacity by hand (0 or 1), and the
+			// flag must not claim a dim the hosts no longer hold - if it stayed,
+			// an idle user would keep the sides bright for a whole show. The next
+			// tick re-decides from scratch.
+			this._sidesDimmed = false;
 			// The opacity clock goes first, because these are base values and an active
 			// clock wins over them: the idle-dim storyboards leave the side toolbars
 			// holding 30%, and prepared has to make them invisible. Anything left over
@@ -797,20 +808,22 @@ namespace SimplePPSX
 			ToolbarAnimation.FloatUp(this.CenterToolbarHost);
 			ToolbarAnimation.FloatUp(this.RightToolbarHost);
 			ToolbarAnimation.FloatUp(this.RightBottomToolbarHost);
-			this.PlayShowLeftCenterButtonGridStoryboard();
-			this.PlayShowRightCenterButtonGridStoryboard();
+			// Sides back to full strength; the idle clock decides from here.
+			this.SetSideToolbarsDimmed(false);
 		}
 
 		/// <summary>
-		/// After a page change or a tool switch: fold the open thumbnail panels and
-		/// dim the side toolbars, leaving only the center toolbar on screen.
+		/// After a page change or a tool switch: fold the open thumbnail panels.
+		///
+		/// The side toolbars are no longer dimmed from here. The dim is the idle
+		/// clock's business now (see the SideToolbarsIdleDim block): a page change
+		/// arrives through keyboard or mouse input, which resets that clock, so a
+		/// dim tied to page changes would contradict it.
 		/// </summary>
 		public void HideAllPanels()
 		{
 			this.HideThumbnailPanel(this.LeftThumbnailPanel);
 			this.HideThumbnailPanel(this.RightThumbnailPanel);
-			this.PlayHiddenLeftCenterButtonGridStoryboard();
-			this.PlayHiddenRightCenterButtonGridStoryboard();
 		}
 
 		/// <summary>
@@ -873,14 +886,19 @@ namespace SimplePPSX
 			if (host.Visibility == Visibility.Visible)
 			{
 				this.HideThumbnailPanel(panel);
+				// Closing the panel un-covers the side toolbars: bring them back to
+				// full strength right away instead of waiting for the next idle
+				// tick half a second out.
+				this.SetSideToolbarsDimmed(false);
 				return;
 			}
 
-			// Opening one panel closes the other and dims the side toolbars so that
-			// nothing overlaps the thumbnails.
+			// Opening one panel closes the other, and the side toolbars dim while a
+			// thumbnail panel is up so that nothing overlaps the thumbnails. The
+			// dim decision is the idle controller's; the panel visibility is one
+			// of its inputs, so it is just asked to re-decide here.
 			this.HideThumbnailPanel(panel == this.LeftThumbnailPanel ? this.RightThumbnailPanel : this.LeftThumbnailPanel);
-			this.PlayHiddenLeftCenterButtonGridStoryboard();
-			this.PlayHiddenRightCenterButtonGridStoryboard();
+			this.UpdateSideToolbarsIdleDimState();
 
 			// Slide in from the side the panel stands on, not up from below: the
 			// panels are tall and at the screen edges, so a rise reads as a separate
@@ -1120,93 +1138,149 @@ namespace SimplePPSX
 			}, null);
 		}
 
-		private void ShowLeftCenterButtonGrid_OnCompleted(object sender, EventArgs e)
-		{
-			this.IsLeftSlideManagerViewShowed = false;
-			SyntacticSugar.CurrentDispatcherBeginInvoke(DispatcherPriority.Background, new Action(this.UpdatePageIndex));
-			WindowsApi.SetForegroundWindow(PptOperator.Instance.SlideShowWindowIntPtr);
-		}
-
-		private void HiddenLeftCenterButtonGrid_OnCompleted(object sender, EventArgs e)
-		{
-			WindowsApi.SetForegroundWindow(PptOperator.Instance.SlideShowWindowIntPtr);
-		}
-
-		private void ShowRightCenterButtonGrid_OnCompleted(object sender, EventArgs e)
-		{
-			this.IsRightSlideManagerViewShowed = false;
-			SyntacticSugar.CurrentDispatcherBeginInvoke(DispatcherPriority.Background, new Action(this.UpdatePageIndex));
-			WindowsApi.SetForegroundWindow(PptOperator.Instance.SlideShowWindowIntPtr);
-		}
-
-		private void HiddenRightCenterButtonGrid_OnCompleted(object sender, EventArgs e)
-		{
-			WindowsApi.SetForegroundWindow(PptOperator.Instance.SlideShowWindowIntPtr);
-		}
+		// ================= side toolbars: the idle dim =================
 
 		/// <summary>
-		/// The dim/undim stories are skipped while a fold is on. They work on the side
-		/// toolbars' OPACITY, and a folded row is not a faded row: it sits below the
-		/// bottom edge of the window (see SetSideToolbarsFolded and ToolbarAnimation).
-		/// Starting them here would put an opacity clock on four hosts nobody can see,
-		/// and the undim story's own Completed handler takes the foreground back from
-		/// PowerPoint - both things only make sense while the row is on screen. One
-		/// thing at a time owns the side toolbars.
+		/// The side toolbars' idle dim, driven from code instead of the four fixed
+		/// storyboards it replaced.
+		///
+		/// What the storyboards did: dim the side toolbars to a hard-wired 30% six
+		/// seconds after the last page change, anchored to page changes because
+		/// there was no way to see input that did not land on this window.
+		///
+		/// What this does instead:
+		///   - the dim threshold and the dim target are settings
+		///     (ViewHelper.SidebarsIdleSeconds / SidebarsIdleOpacityPercent);
+		///   - idle means no input of ANY kind, system-wide. The slideshow window
+		///     is PowerPoint's, not ours, so a mouse move over the slides or a
+		///     keystroke during the show never produces a WPF event here - but
+		///     WindowsApi.SecondsSinceLastInput sees both. Any input anywhere in
+		///     the system restores the sides to full strength;
+		///   - a thumbnail panel counts as a reason to dim on its own, for as long
+		///     as it is open: it overlaps the toolbars, so "the slides are being
+		///     browsed" is visibly the case, idle or not;
+		///   - the centre toolbar never takes part, and the dim is skipped while
+		///     the toolbars are folded off the screen or exiting.
+		///
+		/// A threshold of 0 (or below) turns the idle dim off; a thumbnail panel
+		/// being open still dims, because that is an overlap, not a dim.
 		/// </summary>
-		public void PlayHiddenLeftCenterButtonGridStoryboard()
+		private readonly DispatcherTimer _idleDimTimer;
+
+		/// <summary>True while the side hosts are at the dim target. Drives nothing
+		/// on its own - it keeps the animator from starting the same animation
+		/// again every half second.</summary>
+		private bool _sidesDimmed;
+
+		private void SideToolbarsIdleDimTick(object sender, EventArgs e)
 		{
-			if (this._isSideToolbarsFolded)
-			{
-				return;
-			}
-			Storyboard storyboard = base.Resources["HiddenLeftCenterButtonGridStoryBoard"] as Storyboard;
-			if (storyboard == null)
-			{
-				return;
-			}
-			storyboard.Begin();
+			this.UpdateSideToolbarsIdleDimState();
 		}
 
-		public void PlayHiddenRightCenterButtonGridStoryboard()
+		/// <summary>Re-decides the dim from the current inputs: is a show running,
+		/// is a thumbnail panel open, how long since the last user input. Called by
+		/// the timer and directly whenever a panel opens or closes.</summary>
+		private void UpdateSideToolbarsIdleDimState()
 		{
-			if (this._isSideToolbarsFolded)
+			if (PptOperator.Instance == null || !PptOperator.Instance.IsShowing)
 			{
+				// Between shows the hosts are parked at their own opacities by the
+				// show lifecycle; drop any dim we were holding.
+				this.SetSideToolbarsDimmed(false);
 				return;
 			}
-			Storyboard storyboard = base.Resources["HiddenRightCenterButtonGridStoryBoard"] as Storyboard;
-			if (storyboard == null)
+			if (this._isSideToolbarsFolded || this.IsExiting)
 			{
+				// One thing at a time owns the side toolbars: a fold's sink and an
+				// exit's transform are transforms, and an opacity animation on top
+				// of them helps nobody see anything.
 				return;
 			}
-			storyboard.Begin();
+
+			int seconds = ViewHelper.SidebarsIdleSeconds;
+			bool idleDim = seconds > 0 && WindowsApi.SecondsSinceLastInput() >= (double)seconds;
+			this.SetSideToolbarsDimmed(this.IsAnyThumbnailPanelHostOpen() || idleDim);
 		}
 
-		private void PlayShowLeftCenterButtonGridStoryboard()
+		/// <summary>Whether either thumbnail panel is on screen right now.</summary>
+		private bool IsAnyThumbnailPanelHostOpen()
 		{
-			if (this._isSideToolbarsFolded)
-			{
-				return;
-			}
-			Storyboard storyboard = base.Resources["ShowLeftCenterButtonGridStoryBoard"] as Storyboard;
-			if (storyboard == null)
-			{
-				return;
-			}
-			storyboard.Begin();
+			return this.LeftThumbnailHost.Visibility == Visibility.Visible
+				|| this.RightThumbnailHost.Visibility == Visibility.Visible;
 		}
 
-		private void PlayShowRightCenterButtonGridStoryboard()
+		/// <summary>Fades the four side hosts to the dim target or back to full
+		/// strength. State changes only start an animation; repeated calls that
+		/// agree with the state are free.</summary>
+		private void SetSideToolbarsDimmed(bool dimmed)
 		{
-			if (this._isSideToolbarsFolded)
+			if (dimmed == this._sidesDimmed)
 			{
 				return;
 			}
-			Storyboard storyboard = base.Resources["ShowRightCenterButtonGridStoryBoard"] as Storyboard;
-			if (storyboard == null)
+			// Only dim from full strength. A host mid-rise (the entry animation
+			// still owning its opacity) must not get its clock replaced: dimming
+			// waits a tick - half a second - until the rise is done.
+			if (dimmed && this.LeftToolbarHost.Opacity < 0.9)
 			{
 				return;
 			}
-			storyboard.Begin();
+			this._sidesDimmed = dimmed;
+
+			// The target is the user's "how transparent when idle" number, read as
+			// an absolute opacity - 30% means the sides end up at 30% opacity, not
+			// 30% of whatever the settings page's other slider left them at. A
+			// floor keeps a typo like 0 from making the toolbars invisible.
+			double target = dimmed
+				? Math.Max(0.05, ViewHelper.SidebarsIdleOpacityPercent / 100.0)
+				: 1.0;
+			// Dimming can take its time; the way back is quick, because it is a
+			// response to the user touching the machine, not an effect.
+			TimeSpan duration = dimmed
+				? TimeSpan.FromMilliseconds(500)
+				: TimeSpan.FromMilliseconds(150);
+
+			UIElement[] hosts =
+			{
+				this.LeftToolbarHost, this.LeftBottomToolbarHost,
+				this.RightToolbarHost, this.RightBottomToolbarHost
+			};
+			foreach (UIElement host in hosts)
+			{
+				DoubleAnimation animation = new DoubleAnimation
+				{
+					From = host.Opacity,
+					To = target,
+					Duration = new Duration(duration),
+					FillBehavior = FillBehavior.Stop
+				};
+				// Hold the target as the base value once the animation ends, so the
+				// hosts do not pop back to whatever they were before it started.
+				host.BeginAnimation(UIElement.OpacityProperty, animation, HandoffBehavior.SnapshotAndReplace);
+			}
+
+			if (dimmed)
+			{
+				// Hold the value: FillBehavior.Stop resets to the base value the
+				// moment the clock ends, so the target is written back by hand.
+				this.SetSideHostBaseOpacity(target);
+			}
+			else
+			{
+				this.SetSideHostBaseOpacity(1.0);
+			}
+		}
+
+		/// <summary>Writes the four side hosts' base opacity. The animations above
+		/// end with FillBehavior.Stop, so the base value has to become the value
+		/// the animation was holding, or the hosts snap when the clock runs out.
+		/// Called up front: the animation's From reads it anyway.</summary>
+		private void SetSideHostBaseOpacity(double value)
+		{
+			this.LeftToolbarHost.Opacity = value;
+			this.LeftBottomToolbarHost.Opacity = value;
+			this.RightToolbarHost.Opacity = value;
+			this.RightBottomToolbarHost.Opacity = value;
 		}
 
 		// ================= page number / thumbnail sync =================

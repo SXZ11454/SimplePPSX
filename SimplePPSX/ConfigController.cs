@@ -207,6 +207,64 @@ namespace SimplePPSX
 		private static readonly string ThumbnailExportHeightKey = "ThumbnailExportHeight";
 
 		/// <summary>
+		/// How many seconds of no keyboard / mouse / stylus input anywhere in the
+		/// system before the side toolbars dim. 0 turns the idle dim off.
+		/// The centre toolbar never takes part.
+		/// </summary>
+		public int SidebarsIdleSeconds
+		{
+			get
+			{
+				return base.GetSettingValue(ConfigController.SidebarsIdleSecondsKey, 5);
+			}
+			set
+			{
+				base.SetSettingValue(ConfigController.SidebarsIdleSecondsKey, value);
+			}
+		}
+
+		private static readonly string SidebarsIdleSecondsKey = "SidebarsIdleSeconds";
+
+		/// <summary>
+		/// The opacity the side toolbars dim TO, in percent, read as an absolute
+		/// value (30 means the bars end up at 30% opacity). A floor of 5 is
+		/// applied by the dimmer, so a typo cannot make them invisible.
+		/// </summary>
+		public int SidebarsIdleOpacityPercent
+		{
+			get
+			{
+				return base.GetSettingValue(ConfigController.SidebarsIdleOpacityKey, 30);
+			}
+			set
+			{
+				base.SetSettingValue(ConfigController.SidebarsIdleOpacityKey, value);
+			}
+		}
+
+		private static readonly string SidebarsIdleOpacityKey = "SidebarsIdleOpacity";
+
+		/// <summary>
+		/// The interface language: "system" (follow the OS), "zh" (Simplified
+		/// Chinese, the neutral resource set) or "en". Applied at start-up only;
+		/// the settings page saves it and tells the user it takes effect on the
+		/// next launch.
+		/// </summary>
+		public string LanguageMode
+		{
+			get
+			{
+				return base.GetSettingValue(ConfigController.LanguageModeKey, "system");
+			}
+			set
+			{
+				base.SetSettingValue(ConfigController.LanguageModeKey, value);
+			}
+		}
+
+		private static readonly string LanguageModeKey = "Language";
+
+		/// <summary>
 		/// Whether the app keeps logs at all. On by default - the log is a
 		/// diagnostic aid, but files that exist only to be empty are files some
 		/// users would rather not have.

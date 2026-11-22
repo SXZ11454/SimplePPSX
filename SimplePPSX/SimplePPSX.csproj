@@ -74,14 +74,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Fluent / WinUI look. 0.9.6 is the last release that still carries a
-         .NET Framework asset, and it resolves to its net5.0-windows asset for
-         both targets above. -->
     <!-- Replaces the (Windows-Framework-only) Blend SDK
          System.Windows.Interactivity.WPF. Same types, new namespace:
          System.Windows.Interactivity  ->  Microsoft.Xaml.Behaviors -->
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
-    <PackageReference Include="ModernWpfUI" Version="0.9.6" />
+    <!-- UI library: MahApps.Metro, replacing the ModernWpfUI started with.
+         The WPF-side of this library (window chrome, ToggleSwitch, NumericUpDown,
+         ProgressRing and its accent theme) is a maintained, stable line, and it
+         also drives the Light/Dark switch for the settings window. 2.4.x is the
+         last line of 2.x.
+         -->
+    <PackageReference Include="MahApps.Metro" Version="2.4.11" />
   </ItemGroup>
 
   <ItemGroup>
@@ -119,6 +122,17 @@
     <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <!-- The English resource set, embedded into the MAIN assembly under the
+         exact manifest name Loc probes for (SimplePPSX.Properties.Resources.en).
+         The file name deliberately avoids a ".en" culture suffix: an SDK of
+         .NET 9 or newer infers the culture from that suffix and would route
+         the compiled resources into a satellite folder (en\*.resources.dll) -
+         one more file to ship beside a single-exe app, and LogicalName would
+         be ignored. Without a suffix the set is neutral, and LogicalName
+         embeds it into SimplePPSX.dll itself. -->
+    <EmbeddedResource Update="Properties\ResourcesEnglish.resx">
+      <LogicalName>SimplePPSX.Properties.Resources.en.resources</LogicalName>
     </EmbeddedResource>
     <Compile Update="Properties\Resources.Designer.cs">
       <DesignTime>True</DesignTime>

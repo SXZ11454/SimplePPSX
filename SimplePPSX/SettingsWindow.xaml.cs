@@ -1,5 +1,5 @@
 using System;
-using System.Windows;
+using MahApps.Metro.Controls;
 
 namespace SimplePPSX
 {
@@ -12,7 +12,7 @@ namespace SimplePPSX
 	/// settings: the toolbars are always pinned to the bottom edge now, so there was
 	/// nothing to preview.
 	/// </summary>
-	public partial class SettingsWindow : Window
+	public partial class SettingsWindow : MetroWindow
 	{
 		private static SettingsWindow _instance;
 
@@ -28,9 +28,6 @@ namespace SimplePPSX
 				// (Style_\SquareCorners.xaml).
 				WindowCorners.DisableRounding(this);
 			};
-			// Keep the square radii in step with theme changes for as long as this
-			// window is open.
-			ThemeRadiusFix.Watch(this);
 			this.Closed += delegate
 			{
 				if (SettingsWindow._instance == this)
@@ -45,9 +42,12 @@ namespace SimplePPSX
 		{
 			if (SettingsWindow._instance != null)
 			{
-				if (SettingsWindow._instance.WindowState == WindowState.Minimized)
+				// The enum has to be spelled out in full: MetroWindow carries a
+				// WindowState Property of its own, and the bare name would bind to
+				// that instead of to the enum.
+				if (SettingsWindow._instance.WindowState == System.Windows.WindowState.Minimized)
 				{
-					SettingsWindow._instance.WindowState = WindowState.Normal;
+					SettingsWindow._instance.WindowState = System.Windows.WindowState.Normal;
 				}
 				SettingsWindow._instance.Activate();
 				return;

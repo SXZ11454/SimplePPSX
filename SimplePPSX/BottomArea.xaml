@@ -3,7 +3,7 @@
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:spx="clr-namespace:SimplePPSX"
-	xmlns:ui="http://schemas.modernwpf.com/2019"
+	xmlns:loc="clr-namespace:SimplePPSX"
 	xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
 	xmlns:ei="http://schemas.microsoft.com/xaml/behaviors"
 	Height="56">
@@ -253,10 +253,10 @@
                 <ToggleButton x:Name="SelectToggleButton" Grid.Column="0" IsChecked="True"
 						  Width="{Binding Height, ElementName=ToolButtonStrip}" Height="{Binding Height, ElementName=ToolButtonStrip}"
 						  Style="{DynamicResource Style.ToolbarToolToggleButton}"
-						  ToolTip="指针"
+						  ToolTip="{loc:Loc ToolbarPointer}"
 						  PreviewMouseLeftButtonDown="ToolButton_OnPreviewMouseLeftButtonDown"
 						  Click="Select_OnClick">
-                                        <ui:FontIcon x:Name="SelectIcon" Glyph="&#xE569;" FontSize="22"
+                                        <TextBlock x:Name="SelectIcon" Text="&#xE569;" FontSize="22"
                       FontFamily="{DynamicResource Font.MaterialSymbolsSharp}"
                       VerticalAlignment="Center" />
                 </ToggleButton>
@@ -264,7 +264,7 @@
                 <ToggleButton x:Name="PenToggleButton" Grid.Column="1"
 						  Width="{Binding Height, ElementName=ToolButtonStrip}" Height="{Binding Height, ElementName=ToolButtonStrip}"
 						  Style="{DynamicResource Style.ToolbarToolToggleButton}"
-						  ToolTip="画笔（再点一次选颜色）"
+						  ToolTip="{loc:Loc ToolbarPen}"
 						  PreviewMouseLeftButtonDown="ToolButton_OnPreviewMouseLeftButtonDown"
 						  Click="Pen_OnClick">
                     <Grid>
@@ -272,7 +272,7 @@
 					     code's job now: on the plate it rides, the glyph has to
 					     read against whatever the plate currently is - plain white
 					     over the accent, black or white over the ink colour. -->
-                        <ui:FontIcon x:Name="PenIcon" Glyph="&#xF097;" FontSize="22"
+                        <TextBlock x:Name="PenIcon" Text="&#xF097;" FontSize="22"
 								 FontFamily="{DynamicResource Font.MaterialSymbolsSharp}"
 								 VerticalAlignment="Center" />
                     </Grid>
@@ -281,7 +281,7 @@
                 <ToggleButton x:Name="EraserToggleButton" Grid.Column="2"
 						  Width="{Binding Height, ElementName=ToolButtonStrip}" Height="{Binding Height, ElementName=ToolButtonStrip}"
 						  Style="{DynamicResource Style.ToolbarToolToggleButton}"
-						  ToolTip="橡皮（再点一次清除全部墨迹）"
+						  ToolTip="{loc:Loc ToolbarEraser}"
 						  PreviewMouseLeftButtonDown="ToolButton_OnPreviewMouseLeftButtonDown"
 						  Click="Rubber_OnClick">
                                         <!-- One glyph covers both states now: Material's ink_eraser reads
@@ -289,7 +289,7 @@
                       hand-drawn Paths taking turns were only ever there because MDL2
                       had no eraser glyph. The selected state recolours it through the
                       button Foreground like the other icons. -->
-                    <ui:FontIcon x:Name="EraserIcon" Glyph="&#xE6D0;" FontSize="22"
+                    <TextBlock x:Name="EraserIcon" Text="&#xE6D0;" FontSize="22"
                       FontFamily="{DynamicResource Font.MaterialSymbolsSharp}"
                       VerticalAlignment="Center" />
                 </ToggleButton>
@@ -307,9 +307,9 @@
 					Width="{Binding Height, ElementName=ToolButtonStrip}"
 					Height="{Binding Height, ElementName=ToolButtonStrip}"
 					Style="{DynamicResource Style.ToolbarButton}"
-					ToolTip="收起工具栏"
+					ToolTip="{loc:Loc ToolbarFold}"
 					Click="CollapseToggle_OnClick">
-                    <ui:FontIcon x:Name="CollapseIcon" Glyph="&#xE5CF;" FontSize="22"
+                    <TextBlock x:Name="CollapseIcon" Text="&#xE5CF;" FontSize="22"
 						 FontFamily="{DynamicResource Font.MaterialSymbolsSharp}" />
                 </Button>
 
@@ -318,9 +318,9 @@
 				Width="{Binding Height, ElementName=ToolButtonStrip}"
 				Height="{Binding Height, ElementName=ToolButtonStrip}"
 				Style="{DynamicResource Style.ToolbarButton}"
-				ToolTip="退出放映"
+				ToolTip="{loc:Loc ToolbarExit}"
 				Click="Exit_OnClick">
-                    <ui:FontIcon x:Name="ExitIcon" Glyph="&#xE5CD;" FontSize="22"
+                    <TextBlock x:Name="ExitIcon" Text="&#xE5CD;" FontSize="22"
 					 FontFamily="{DynamicResource Font.MaterialSymbolsSharp}" />
                 </Button>
 
@@ -359,11 +359,11 @@
 			     like every other toolbar icon gets, per the user's design for
 			     this button: one button wide, half a button tall, the glyph
 			     carrying it. The tier storyboards write the same number. -->
-            <ui:FontIcon x:Name="ExpandIcon" Glyph="&#xE5CE;" FontSize="33"
+            <TextBlock x:Name="ExpandIcon" Text="&#xE5CE;" FontSize="33"
 					 FontFamily="{DynamicResource Font.MaterialSymbolsSharp}" />
             <Button x:Name="ExpandButton"
 				Style="{DynamicResource Style.ToolbarButton}"
-				ToolTip="展开工具栏"
+				ToolTip="{loc:Loc ToolbarUnfold}"
 				Click="CollapseToggle_OnClick" />
 
             <!-- same 2px outline as the expanded bar -->

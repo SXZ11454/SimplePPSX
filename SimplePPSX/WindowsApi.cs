@@ -177,6 +177,38 @@ namespace SimplePPSX
 		[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 		public static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
+		// GetLastInputInfo: the age of the last keyboard / mouse / stylus input,
+		// system-wide. The side toolbars' idle dimmer reads it - "no operation for a
+		// while" means no input anywhere, including in the slideshow window, which no
+		// WPF event on the overlay could see.
+		[DllImport("user32.dll")]
+		public static extern bool GetLastInputInfo(ref LastInputInfo info);
+
+		/// <summary>LASTINPUTINFO as GetLastInputInfo wants it. cbSize must be
+		/// filled in by the caller; dwTime is the tick (Environment.TickCount
+		/// units) of the last input event.</summary>
+		[StructLayout(LayoutKind.Sequential)]
+		public struct LastInputInfo
+		{
+			public uint cbSize;
+			public uint dwTime;
+		}
+
+		/// <summary>Seconds since the last keyboard / mouse / stylus input of any
+		/// kind, system-wide.</summary>
+		public static double SecondsSinceLastInput()
+		{
+			LastInputInfo info = default(LastInputInfo);
+			info.cbSize = (uint)Marshal.SizeOf(typeof(LastInputInfo));
+			if (!WindowsApi.GetLastInputInfo(ref info))
+			{
+				return 0.0;
+			}
+			uint now = (uint)Environment.TickCount;
+			uint idleTicks = now - info.dwTime; // wraps correctly - both are uint
+			return idleTicks / 1000.0;
+		}
+
 		// Token: 0x060002D4 RID: 724 RVA: 0x0000BD89 File Offset: 0x00009F89
 		internal static IntPtr CreateDeviceFile(string device)
 		{

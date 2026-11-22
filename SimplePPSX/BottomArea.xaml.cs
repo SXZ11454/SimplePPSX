@@ -8,8 +8,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using System.Windows.Media.Animation;
-using ModernWpf.Controls;
-using ModernWpf.Controls.Primitives;
 
 namespace SimplePPSX
 {
@@ -130,6 +128,13 @@ namespace SimplePPSX
 			this.InitializeComponent();
 			base.DataContext = this;
 
+			// The middle toolbar's chrome joins the same registry as the side
+			// toolbars and the thumbnail panels, so the settings page's one opacity
+			// number reaches all three bars equally. It used to be the odd one out:
+			// the sides followed the setting and this one stayed hard-wired, which
+			// is what made the three of them read as different plates.
+			ToolbarAppearance.Register(this.ToolChromeRectangle, this.CollapsedChromeRectangle);
+
 			// The switch plate is built by InitializeComponent; park it on the
 			// pointer before the first frame, so the bar never has a frame with
 			// no selected look on it.
@@ -190,7 +195,7 @@ namespace SimplePPSX
 						new TextBlock
 						{
 							// "current slide", not "every slide": see EraseInkOnCurrentSlide.
-							Text = "拖到最右清除本页笔迹",
+							Text = Loc.T("EraserHint"),
 							FontFamily = new FontFamily("Microsoft YaHei UI"),
 							FontSize = 11,
 							Margin = new Thickness(0, 0, 0, 8)
@@ -1927,14 +1932,49 @@ namespace SimplePPSX
 
 			if (tool == _activeTool)
 			{
-				// Nothing changed. Writing the three IsChecked values again would be
-				// harmless, but PushCurrentPenColor is a COM write and this runs three
-				// times a second - there is no reason to issue it when the answer has
-				// not moved.
+				// Nothing changed in the tool itself. The ink colour may still have:
+				// the colour menu inside the slideshow (the one PowerPoint owns) is
+				// the other writer, and our stored colour would drift from it until
+				// the next push - which would then overwrite the user's choice with
+				// the stale one. Mirror now: read the colour, take it as the truth,
+				// repaint the tick and the plate, and write NOTHING to COM - the
+				// colour-only COM write is only for changes made on this side.
+				if (tool == ToolKind.Pen)
+				{
+					PptOperator.Instance.UpdatePointerColor();
+					Color reportedColor = PptOperator.Instance.PointerColor;
+					if (reportedColor != _penColor)
+					{
+						_penColor = reportedColor;
+						_lastPushedPenColor = reportedColor;
+						this.MarkSelectedSwatch();
+						this.MoveToolSwitchPlateTo(_activeTool, animate: true);
+					}
+				}
+
+				// Writing the three IsChecked values again would be harmless, but
+				// PushCurrentPenColor is a COM write and this runs three times a
+				// second - there is no reason to issue it when the answer has not
+				// moved.
 				return;
 			}
 
 			_activeTool = tool;
+			// Taking over as the pen: the colour that counts is whatever
+			// PowerPoint is holding right now - it may carry a choice made in the
+			// slideshow's own menu while another tool was active. Read it first;
+			// the push below then writes back only what was actually ours.
+			if (tool == ToolKind.Pen)
+			{
+				PptOperator.Instance.UpdatePointerColor();
+				Color reportedOnSwitch = PptOperator.Instance.PointerColor;
+				if (reportedOnSwitch != _penColor)
+				{
+					_penColor = reportedOnSwitch;
+					_lastPushedPenColor = reportedOnSwitch;
+					this.MarkSelectedSwatch();
+				}
+			}
 			this.SelectToggleButton.IsChecked = (tool == ToolKind.Pointer);
 			this.PenToggleButton.IsChecked = (tool == ToolKind.Pen);
 			this.EraserToggleButton.IsChecked = (tool == ToolKind.Eraser);

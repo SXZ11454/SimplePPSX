@@ -2,81 +2,99 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib"
                     xmlns:spx="clr-namespace:SimplePPSX"
-                    xmlns:system="clr-namespace:System;assembly=mscorlib"
-                    xmlns:m="clr-namespace:ModernWpf.Markup;assembly=ModernWpf"
-                    xmlns:primitives="clr-namespace:ModernWpf.Controls.Primitives;assembly=ModernWpf">
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
 
   <!-- =========================================================
        Square corners (radius 0) everywhere for SimplePPSX.
        This dictionary is merged LAST in App.xaml, and WPF searches
        merged dictionaries from last to first, so everything here wins
-       over the ModernWpf dictionaries declared above it.
+       over the MahApps dictionaries declared above it.
        (Same approach - and the same overrides - as SimpleRollCall.)
        ========================================================= -->
 
-  <!-- Theme corner radii: 0 instead of 4/8. Covers buttons, text boxes,
-       combo boxes, check boxes, toggle tracks, popups, flyouts and list
-       items.
+  <!-- Theme corner radii: 0 instead of the library defaults. Covers buttons,
+       text boxes, combo boxes, toggle tracks, popups, flyouts and list items.
 
-       SLIDERS ARE NOT COVERED. Neither SliderTrackCornerRadius nor
-       SliderThumbCornerRadius is overridden here any more, so a Slider
-       resolves both from ModernWpfUI's own theme dictionary and keeps
-       whatever radius the library - or, failing that, the framework -
-       gives it.
-
-       They were both pinned to 0 at one point or another, and that was
-       wrong twice over. It is a styling rule applied to a control whose
-       whole appearance is the platform's business: the opacity slider
-       in the settings window carries no Style of its own, and pinning
-       two of its corner radii while leaving the rest of its template
-       alone produces a hybrid that matches neither the library nor the
-       framework.
-
-       The eraser menu's slider is unaffected either way - it has its
-       own template (Style.ThickSlider, in ToolbarStyle.xaml) drawing
-       plain square Borders, and never consulted these keys. -->
+       SLIDERS: only the opacity slider in the settings window uses the
+       library's own slider now, and MahApps' template is itself flat and
+       square, so there is nothing to override. The eraser menu's slider has
+       its own template (Style.ThickSlider, in ToolbarStyle.xaml) drawing plain
+       square Borders, and never consulted these keys. -->
   <CornerRadius x:Key="ControlCornerRadius">0,0,0,0</CornerRadius>
   <CornerRadius x:Key="OverlayCornerRadius">0,0,0,0</CornerRadius>
   <CornerRadius x:Key="PopupCornerRadius">0,0,0,0</CornerRadius>
   <CornerRadius x:Key="GridViewItemCornerRadius">0,0,0,0</CornerRadius>
 
   <!-- =========================================================
-       Buttons - copied from SimpleRollCall's SquareCorners.xaml.
+       THEME KEY COMPAT LAYER
+       =========================================================
 
-       The rest of this file is already a port of that file (DefaultPageStyle,
-       DefaultToolTipStyle, DefaultContextMenuStyle, DefaultScrollViewerStyle,
-       the MenuItem templates, the ScrollBar templates). The Buttons section
-       was the one piece missing, and it is the piece the toolbar is made of,
-       so the buttons were the only controls here still drawing themselves -
-       which is what "the button templates are completely inconsistent" was.
+       These are the keys the styles in this file and across the app consume
+       that the removed ModernWpfUI used to supply through its theme
+       dictionaries. The keys keep the old names exactly, so no consumer had
+       to be rewritten - what changed is where the value comes from:
 
-       WHY REDEFINE THE STYLE INSTEAD OF REFERENCING ModernWpf's
-       ============================================================
-       ModernWpfUI does have DefaultButtonStyle, but only inside its own theme
-       dictionary: it is absent from MergedDictionaries[].Keys and reachable
-       only through Application.FindResource, i.e. a DynamicResource on a
-       dependency property. Style.BasedOn is NOT a dependency property, so a
-       DynamicResource there is rejected outright:
+         - the values below are the LIGHT set, parsed at dictionary load;
+         - ToolbarTheme.Apply stamps the DARK set over them at every theme
+           switch, the same way it overwrites the Toolbar*Brush pair.
 
-         "cannot set DynamicResourceExtension on the BasedOn property of type
-          Style. DynamicResourceExtension can only be set on DependencyProperty
-          of a DependencyObject"
-
-       and a StaticResource is resolved while this dictionary is being parsed,
-       before the theme dictionary can be searched, so that fails too
-       ("resource named ToggleButtonStyle not found" - the app dies before
-       OnStartup). SimpleRollCall sidesteps both by defining the key itself,
-       here, where StaticResource can see it. That is also why the toolbar
-       styles below live in THIS dictionary and not in ToolbarStyle.xaml:
-       App.xaml merges ToolbarStyle.xaml before this one, so a style over
-       there cannot BasedOn a key defined down here.
-
-       The template below is ModernWpf 0.9.6's own DefaultButtonStyle
-       verbatim, with the one addition SimpleRollCall made: a 2px inner frame
-       (#7A7A7A) while the mouse is over the button. It is an overlay with
-       IsHitTestVisible=False, so the resting look is unchanged and the
-       layout never shifts.
+       A consumer reads them with DynamicResource, so a stamp repaints
+       whatever is bound without any element knowing. Keys whose value never
+       varies (the border thickness, the font faces, the focus switch) live
+       here once and are never stamped.
        ========================================================= -->
+  <SolidColorBrush x:Key="ButtonBackground">#14000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonBackgroundPointerOver">#1F000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonBackgroundPressed">#29000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonBackgroundDisabled">#0F000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonBorderBrush">#33000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonBorderBrushPointerOver">#FF7A7A7A</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonBorderBrushPressed">#46000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonBorderBrushDisabled">#1A000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonForeground">#FF1A1A1A</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonForegroundPointerOver">#FF000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonForegroundPressed">#FF333333</SolidColorBrush>
+  <SolidColorBrush x:Key="ButtonForegroundDisabled">#61000000</SolidColorBrush>
+  <Thickness x:Key="ButtonBorderThemeThickness">1</Thickness>
+  <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI</FontFamily>
+  <FontFamily x:Key="SymbolThemeFontFamily">Segoe MDL2 Assets</FontFamily>
+  <system:Double x:Key="ControlContentThemeFontSize">14</system:Double>
+  <SolidColorBrush x:Key="CheckBoxBackground">#14000000</SolidColorBrush>
+  <SolidColorBrush x:Key="CheckBoxBorderBrush">#33000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ContextMenuBackground">#FFF5F5F5</SolidColorBrush>
+  <SolidColorBrush x:Key="ContextMenuBorderBrush">#FF666666</SolidColorBrush>
+  <SolidColorBrush x:Key="ContextMenuForeground">#FF1A1A1A</SolidColorBrush>
+  <SolidColorBrush x:Key="FlyoutBackground">#FFF5F5F5</SolidColorBrush>
+  <SolidColorBrush x:Key="FlyoutBorderBrush">#FF666666</SolidColorBrush>
+  <SolidColorBrush x:Key="MenuBarItemBackgroundSelected">#14000000</SolidColorBrush>
+  <SolidColorBrush x:Key="MenuBarItemBorderBrush">#33000000</SolidColorBrush>
+  <SolidColorBrush x:Key="MenuFlyoutSubItemChevron">#FF1A1A1A</SolidColorBrush>
+  <SolidColorBrush x:Key="PageBackground">#FFF3F3F3</SolidColorBrush>
+  <SolidColorBrush x:Key="PageForeground">#FF1A1A1A</SolidColorBrush>
+  <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush">#FFF3F3F3</SolidColorBrush>
+  <SolidColorBrush x:Key="ScrollBarButtonArrowForeground">#FF616161</SolidColorBrush>
+  <SolidColorBrush x:Key="ScrollBarButtonBackground">#01000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ScrollBarThumbFill">#66000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ScrollBarTrackFill">#0F000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver">#14000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ScrollBarTrackStroke">#29000000</SolidColorBrush>
+  <SolidColorBrush x:Key="SystemControlBackgroundListLowBrush">#0F000000</SolidColorBrush>
+  <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush">#FF1A1A1A</SolidColorBrush>
+  <SolidColorBrush x:Key="SystemControlHighlightAccentBrush">#FF0078D4</SolidColorBrush>
+  <Color x:Key="TextFillColorDisabled">#61000000</Color>
+  <SolidColorBrush x:Key="TextFillColorDisabledBrush">#61000000</SolidColorBrush>
+  <SolidColorBrush x:Key="ToolTipBackground">#FFF5F5F5</SolidColorBrush>
+  <SolidColorBrush x:Key="ToolTipBorderBrush">#FF666666</SolidColorBrush>
+  <SolidColorBrush x:Key="ToolTipForeground">#FF1A1A1A</SolidColorBrush>
+
+  <!-- =========================================================
+       Buttons.
+       =========================================================
+       The template below is the ModernWpf 0.9.6 DefaultButtonStyle port,
+       minus everything that reached into ModernWpf attached helpers: the
+       focus visuals (Focusable false across the toolbars made them moot) and
+       the corner radius attached property (every consumer wants 0; it is
+       written literally instead of round-tripping through a helper). -->
   <Thickness x:Key="ButtonPadding">8,5,8,6</Thickness>
 
   <Style x:Key="DefaultButtonStyle" TargetType="{x:Type Button}">
@@ -94,9 +112,6 @@
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
     <Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
-    <Setter Property="primitives:FocusVisualHelper.UseSystemFocusVisuals" Value="{DynamicResource UseSystemFocusVisuals}" />
-    <Setter Property="primitives:FocusVisualHelper.FocusVisualMargin" Value="-3" />
-    <Setter Property="primitives:ControlHelper.CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
 
     <Setter Property="Template">
       <Setter.Value>
@@ -105,14 +120,14 @@
             <Border
                 x:Name="Background"
                 Background="{TemplateBinding Background}"
-                CornerRadius="{TemplateBinding primitives:ControlHelper.CornerRadius}"
+                CornerRadius="0"
                 SnapsToDevicePixels="True">
               <Border
                   x:Name="Border"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}"
                   Padding="{TemplateBinding Padding}"
-                  CornerRadius="{TemplateBinding primitives:ControlHelper.CornerRadius}">
+                  CornerRadius="0">
                 <ContentPresenter
                     x:Name="ContentPresenter"
                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -127,7 +142,7 @@
                 x:Name="HoverFrame"
                 BorderBrush="#7A7A7A"
                 BorderThickness="2"
-                CornerRadius="{TemplateBinding primitives:ControlHelper.CornerRadius}"
+                CornerRadius="0"
                 IsHitTestVisible="False"
                 Visibility="Collapsed"
                 SnapsToDevicePixels="True" />
@@ -192,9 +207,6 @@
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
     <Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
-    <Setter Property="primitives:FocusVisualHelper.UseSystemFocusVisuals" Value="{DynamicResource UseSystemFocusVisuals}" />
-    <Setter Property="primitives:FocusVisualHelper.FocusVisualMargin" Value="-3" />
-    <Setter Property="primitives:ControlHelper.CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
 
     <Setter Property="Template">
       <Setter.Value>
@@ -203,14 +215,14 @@
             <Border
                 x:Name="Background"
                 Background="{TemplateBinding Background}"
-                CornerRadius="{TemplateBinding primitives:ControlHelper.CornerRadius}"
+                CornerRadius="0"
                 SnapsToDevicePixels="True">
               <Border
                   x:Name="Border"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}"
                   Padding="{TemplateBinding Padding}"
-                  CornerRadius="{TemplateBinding primitives:ControlHelper.CornerRadius}">
+                  CornerRadius="0">
                 <ContentPresenter
                     x:Name="ContentPresenter"
                     HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -224,7 +236,7 @@
                 x:Name="HoverFrame"
                 BorderBrush="#7A7A7A"
                 BorderThickness="2"
-                CornerRadius="{TemplateBinding primitives:ControlHelper.CornerRadius}"
+                CornerRadius="0"
                 IsHitTestVisible="False"
                 Visibility="Collapsed"
                 SnapsToDevicePixels="True" />
@@ -533,7 +545,15 @@
           <MenuItem Command="ApplicationCommands.Cut" />
           <MenuItem Command="ApplicationCommands.Paste" />
       </ContextMenu>
-      <m:TextContextMenu x:Key="TextControlContextMenu" x:Shared="False" />
+      <!-- TextControlContextMenu: a fresh Cut/Copy/Paste menu per TextBox. It
+           used to come from a ModernWpf markup helper; the same thing is three
+           MenuItems inside a ContextMenu with no sharing, so it is written out
+           here instead. -->
+      <ContextMenu x:Key="TextControlContextMenu" x:Shared="False">
+          <MenuItem Command="ApplicationCommands.Cut" />
+          <MenuItem Command="ApplicationCommands.Copy" />
+          <MenuItem Command="ApplicationCommands.Paste" />
+      </ContextMenu>
 
   <!-- ====================== ScrollViewer ====================== -->
       <Style x:Key="DefaultScrollViewerStyle" TargetType="{x:Type ScrollViewer}">
@@ -593,7 +613,6 @@
       <Style TargetType="{x:Type ScrollViewer}" BasedOn="{StaticResource DefaultScrollViewerStyle}" />
       <Style x:Key="TextControlContentHostStyle" TargetType="{x:Type ScrollViewer}" BasedOn="{StaticResource DefaultScrollViewerStyle}">
           <Setter Property="Focusable" Value="False" />
-          <Setter Property="primitives:TextControlContentHostHelper.ContentPresenterMargin" Value="-2,0" />
           <Setter Property="Template">
               <Setter.Value>
                   <ControlTemplate TargetType="{x:Type ScrollViewer}">
@@ -618,7 +637,7 @@
                                   Padding="{TemplateBinding Padding}">
                                   <ScrollContentPresenter
                                       x:Name="PART_ScrollContentPresenter"
-                                      Margin="{TemplateBinding primitives:TextControlContentHostHelper.ContentPresenterMargin}"
+                                      Margin="0"
                                       CanContentScroll="{TemplateBinding CanContentScroll}"
                                       CanHorizontallyScroll="False"
                                       CanVerticallyScroll="False"
@@ -682,11 +701,15 @@
                                   x:Name="PART_ScrollContentPresenter"
                                   CanContentScroll="{TemplateBinding CanContentScroll}" />
                           </Grid>
-                          <!-- DefaultScrollBarStyle still resolves to ModernWpf's own key:
-                               our square copy is named SquareScrollBarStyle -->
+                          <!-- The square scrollbar defined at the bottom of this
+                               dictionary - the same file's SquareScrollBarStyle.
+                               DynamicResource, because StaticResource inside one
+                               dictionary cannot resolve a key declared later,
+                               which is also why it used to lean on ModernWpf's
+                               always-registered DefaultScrollBarStyle. -->
                           <ScrollBar
                               x:Name="PART_VerticalScrollBar"
-                              Style="{DynamicResource DefaultScrollBarStyle}"
+                              Style="{DynamicResource SquareScrollBarStyle}"
                               Grid.Row="0"
                               Grid.Column="1"
                               Maximum="{TemplateBinding ScrollableHeight}"
@@ -695,7 +718,7 @@
                               Value="{TemplateBinding VerticalOffset}" />
                           <ScrollBar
                               x:Name="PART_HorizontalScrollBar"
-                              Style="{DynamicResource DefaultScrollBarStyle}"
+                              Style="{DynamicResource SquareScrollBarStyle}"
                               Grid.Row="1"
                               Grid.Column="0"
                               Maximum="{TemplateBinding ScrollableWidth}"

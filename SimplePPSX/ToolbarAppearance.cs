@@ -18,10 +18,10 @@ namespace SimplePPSX
 	///   - the settings window changes one value and every toolbar follows.
 	///
 	/// Why element Opacity and not brush Opacity: WPF freezes every freezable that
-	/// comes out of a resource dictionary, and ModernWpf's ThemeManager freezes the
-	/// application resources as well, so writing to a resource brush throws
-	/// InvalidOperationException. UIElement.Opacity is an ordinary dependency
-	/// property on a live element and always works.
+	/// comes out of a resource dictionary (and this app freezes the brushes it
+	/// stamps into the application resources too), so writing to a resource
+	/// brush throws InvalidOperationException. UIElement.Opacity is an
+	/// ordinary dependency property on a live element and always works.
 	///
 	/// Semantics: <see cref="Opacity"/> is a ratio against <see cref="DefaultOpacity"/>,
 	/// which is the alpha of the old #A0FFFFFF toolbar backdrop (160/255). 1 therefore

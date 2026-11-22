@@ -7,10 +7,8 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using ModernWpf.Controls;
-using ModernWpf.Controls.Primitives;
 using System.Windows.Threading;
-using ModernWpf;
+using MahApps.Metro;
 
 namespace SimplePPSX
 {
@@ -46,15 +44,18 @@ namespace SimplePPSX
 			//    everything else, so a run that turns straight around still honours
 			//    the cap and writes nothing into files that were about to go.
 			Log.AutoCleanIfNeeded();
-			// 1) square corners: ModernWpf still hands out its stock 4/2 radii through
-			//    the theme dictionaries that live on the elements themselves (the
-			//    NumberBox spin popup), so patch those too, now
-			ThemeRadiusFix.Hook();
-			// 1.5) the colour mode: the stored system / light / dark choice is
-			//    pushed onto ModernWpf before any window exists, and the toolbar
-			//    brush set is stamped to match. Both are safe to redo later -
-			//    the settings page writes them again on every change.
-			ThemeManager.Current.ApplicationTheme = ToolbarTheme.ToApplicationTheme(ViewHelper.ThemeMode);
+			// 0.4) the language: the stored system / zh / en choice becomes the
+			//      thread's UI culture BEFORE any window is parsed, because XAML
+			//      resolves {loc:Loc} strings once, at parse time.
+			Loc.ApplyLanguage(ViewHelper.LanguageMode);
+			// 0.5) the library side of the theme - MahApps' Light/Dark switch for
+			//      whatever control reads the library theme. The app's own brush
+			//      set is stamped right after by ToolbarTheme.Apply.
+			ToolbarTheme.SwitchMahAppsTheme();
+			// 1) the colour mode: the stored system / light / dark choice is
+			//    stamped onto the toolbar brush set before any window exists. Safe
+			//    to redo later - the settings page calls both again on every
+			//    change.
 			ToolbarTheme.Apply();
 			// 2) push the current toolbar opacity onto the chrome that exists already.
 			//    Controls register their backdrop when they are constructed, so this
@@ -111,67 +112,27 @@ namespace SimplePPSX
 		/// <summary>
 		/// Tells the user another copy is already running, then quits this one.
 		///
-		/// A ContentDialog needs an owner window, and this instance has none - the
-		/// tray and the toolbar overlay are built later, and building them just to
-		/// show a dialog is the waste this whole path exists to avoid. So a throwaway
-		/// zero-size window is parked off-screen purely to own the dialog, and closed
-		/// again straight after.
+		/// A plain system MessageBox: it owns its foreground, blocks this call
+		/// until the user has read it, and needs none of the scaffolding the old
+		/// ContentDialog did (an off-screen owner window shown and activated first
+		/// only because the dialog would otherwise open behind nothing, plus a
+		/// manually pumped dispatcher frame because ModernWpf's ShowAsync is
+		/// asynchronous and that call used to be torn down before rendering).
 		///
 		/// Shutdown(0) rather than Environment.Exit(0), because Shutdown closes the
-		/// dispatcher properly: it lets the dialog's window tear down and the app's
-		/// own shutdown path run. ShutdownMode is already OnExplicitShutdown, so this
-		/// is the call that actually ends the process.
+		/// dispatcher properly: it lets the app's own shutdown path run.
+		/// ShutdownMode is already OnExplicitShutdown, so this is the call that
+		/// actually ends the process.
 		/// </summary>
 		private void ShowAlreadyRunningDialog()
 		{
-			Window owner = new Window
-			{
-				Width = 0,
-				Height = 0,
-				WindowStyle = WindowStyle.None,
-				ShowInTaskbar = false,
-				ShowActivated = false,
-				// Off-screen rather than merely invisible: a zero-size window still
-				// flashes a border on some Windows builds.
-				Left = -32000,
-				Top = -32000
-			};
-
 			try
 			{
-				// Shown AND activated, or the dialog opens behind nothing and is never
-				// seen. ShowActivated = false is set on the window above because the
-				// window must not steal focus at start-up, but this one has to be
-				// foreground for the user to read it - so it is activated here and only
-				// here.
-				owner.Show();
-				owner.Activate();
-
-				ContentDialog dialog = new ContentDialog
-				{
-					Owner = owner,
-					Title = "已经在运行",
-					Content = "SimplePPSX 已经有一个实例在运行，无需重复启动。",
-					CloseButtonText = "知道了"
-				};
-
-				// ModernWpfUI 0.9.6 has no synchronous Show, so the task it returns has
-				// to be pumped to completion HERE. Just calling ShowAsync and carrying on
-				// is what made this silently do nothing: the call returned a Task that
-				// had not run yet, the finally block below closed the owner window in
-				// the same tick, and the dialog was torn down before it ever rendered.
-				//
-				// Wait() would deadlock - the dialog needs this very dispatcher to keep
-				// pumping - so a nested DispatcherFrame is pushed instead, and the frame
-				// is released by the continuation when the dialog closes.
-				System.Threading.Tasks.Task result = dialog.ShowAsync();
-				DispatcherFrame frame = new DispatcherFrame();
-				result.ContinueWith(
-					delegate { frame.Continue = false; },
-					System.Threading.Tasks.TaskContinuationOptions.ExecuteSynchronously,
-					System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
-
-				Dispatcher.PushFrame(frame);
+				MessageBox.Show(
+					Loc.T("AppAlreadyRunningText"),
+					Loc.T("AppAlreadyRunningTitle"),
+					MessageBoxButton.OK,
+					MessageBoxImage.Information);
 			}
 			catch (Exception ex)
 			{
@@ -179,17 +140,6 @@ namespace SimplePPSX
 				// must not take the app down with it: the original behaviour was to exit
 				// silently, so falling back to that is the safe outcome.
 				Log.WriteDebug("ShowAlreadyRunningDialog: " + ex.GetType().Name + ": " + ex.Message);
-			}
-			finally
-			{
-				try
-				{
-					owner.Close();
-				}
-				catch (Exception)
-				{
-					// Nothing useful to do; the process is about to end anyway.
-				}
 			}
 
 			this.Shutdown(0);

@@ -177,6 +177,55 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
+		/// Seconds of system-wide no-input before the side toolbars dim. 0
+		/// disables the idle dim; default 5. See MainWindow's idle dim block.
+		/// </summary>
+		public static int SidebarsIdleSeconds
+		{
+			get
+			{
+				return ConfigHelper.ConfigController.SidebarsIdleSeconds;
+			}
+			set
+			{
+				ConfigHelper.ConfigController.SidebarsIdleSeconds = value;
+			}
+		}
+
+		/// <summary>
+		/// The opacity the side toolbars dim to, in percent, absolute. Default
+		/// 30. See MainWindow's idle dim block.
+		/// </summary>
+		public static int SidebarsIdleOpacityPercent
+		{
+			get
+			{
+				return ConfigHelper.ConfigController.SidebarsIdleOpacityPercent;
+			}
+			set
+			{
+				ConfigHelper.ConfigController.SidebarsIdleOpacityPercent = value;
+			}
+		}
+
+		/// <summary>
+		/// The interface language: "system" / "zh" / "en". Read once at start-up
+		/// by <see cref="Loc.ApplyLanguage"/>; the settings page writes it and
+		/// the change lands on the next launch.
+		/// </summary>
+		public static string LanguageMode
+		{
+			get
+			{
+				return ConfigHelper.ConfigController.LanguageMode;
+			}
+			set
+			{
+				ConfigHelper.ConfigController.LanguageMode = value;
+			}
+		}
+
+		/// <summary>
 		/// Whether the app writes logs at all. Static like the rest, read by
 		/// <see cref="Log"/> on every write and touched only by the settings page.
 		/// On by default.

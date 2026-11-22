@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <!--
+    The English resource set, embedded into the MAIN assembly under culture
+    "en" (csproj: EmbeddedResource with Culture=en) - no satellite assembly
+    folder to ship or lose. The neutral file is Simplified Chinese.
+    Key-for-key twin of Resources.resx.
+  -->
+  <!-- ================= common ================= -->
+  <data name="CommonOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="CommonOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="UnitSeconds" xml:space="preserve">
+    <value>s</value>
+  </data>
+  <!-- ================= settings window ================= -->
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="HintTitle" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <!-- ================= settings: startup ================= -->
+  <data name="SectionStartup" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="StartupAutoStartLabel" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="StartupAutoStartDesc" xml:space="preserve">
+    <value>Runs in the tray after you sign in to Windows, without showing any window.</value>
+  </data>
+  <data name="StartupAutoStartFailed" xml:space="preserve">
+    <value>Could not update the startup entry. Please check your registry permissions.</value>
+  </data>
+  <data name="StartupPreloadLabel" xml:space="preserve">
+    <value>Preload the empty window</value>
+  </data>
+  <data name="StartupPreloadDesc" xml:space="preserve">
+    <value>The empty window (toolbars included) is built and shown at start-up, fully transparent and showing nothing. When the first show starts, the toolbars float up at once instead of waiting for the window to be created, and the entry animation plays for real. With this off, the window is only created when PowerPoint opens - still before the show needs it.</value>
+  </data>
+  <data name="StartupPrefetchLabel" xml:space="preserve">
+    <value>Prefetch thumbnails</value>
+  </data>
+  <data name="StartupPrefetchDesc" xml:space="preserve">
+    <value>All thumbnails are exported in the background as soon as the show starts, so the thumbnail panel is complete the first time it opens. With this off, exporting starts when the panel is first opened and the list fills in a moment later.</value>
+  </data>
+  <data name="ThumbExportLabel" xml:space="preserve">
+    <value>Thumbnail export resolution</value>
+  </data>
+  <data name="ThumbExportLow" xml:space="preserve">
+    <value>Low (270)</value>
+  </data>
+  <data name="ThumbExportMedium" xml:space="preserve">
+    <value>Medium (540, default)</value>
+  </data>
+  <data name="ThumbExportHigh" xml:space="preserve">
+    <value>High (1080)</value>
+  </data>
+  <data name="ThumbExportUltra" xml:space="preserve">
+    <value>Ultra (2160)</value>
+  </data>
+  <data name="ThumbExportOriginal" xml:space="preserve">
+    <value>Original size</value>
+  </data>
+  <data name="ThumbExportDesc" xml:space="preserve">
+    <value>The height tier of the thumbnail JPGs written to disk; the width follows the slide ratio automatically. Higher tiers are sharper, but the files and the first export take longer. "Original size" exports at the slide's own resolution. This only affects the exported files, not how thumbnails are decoded on screen. Takes effect on the next show.</value>
+  </data>
+  <!-- ================= settings: appearance ================= -->
+  <data name="SectionAppearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="ThemeLabel" xml:space="preserve">
+    <value>Light or dark</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Follow the system</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="ThemeDesc" xml:space="preserve">
+    <value>Switches the light or dark colour of the interface and the toolbars. "Follow the system" tracks Windows' app colour setting live.</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Interface language</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Follow the system</value>
+  </data>
+  <data name="LanguageChangedHint" xml:space="preserve">
+    <value>The language change takes effect the next time the app starts.</value>
+  </data>
+  <!-- ================= settings: opacity ================= -->
+  <data name="SectionOpacity" xml:space="preserve">
+    <value>Toolbar transparency</value>
+  </data>
+  <data name="OpacityLabel" xml:space="preserve">
+    <value>Backdrop opacity</value>
+  </data>
+  <data name="OpacityReset" xml:space="preserve">
+    <value>Reset to default</value>
+  </data>
+  <data name="OpacityDesc" xml:space="preserve">
+    <value>Sets the white backdrop opacity of the three toolbars and the thumbnail panel. The outlines and the separators between buttons follow at the same ratio; the icons themselves always stay crisp.</value>
+  </data>
+  <!-- ================= settings: idle dim ================= -->
+  <data name="SectionIdleDim" xml:space="preserve">
+    <value>Side toolbars idle dim</value>
+  </data>
+  <data name="IdleSecondsLabel" xml:space="preserve">
+    <value>Dim after an idle of</value>
+  </data>
+  <data name="IdleSecondsDesc" xml:space="preserve">
+    <value>The side toolbars dim once the whole computer has had no keyboard or mouse input for this long; any input brings them right back. Only the two sides take part - the middle toolbar never dims. 0 turns the dim off.</value>
+  </data>
+  <data name="IdleOpacityLabel" xml:space="preserve">
+    <value>Opacity when dimmed</value>
+  </data>
+  <data name="IdleOpacityDesc" xml:space="preserve">
+    <value>The opacity the side toolbars dim to, as an absolute value (30 means 30% opacity). Applies immediately.</value>
+  </data>
+  <!-- ================= settings: logs ================= -->
+  <data name="SectionLogs" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="LogEnabledLabel" xml:space="preserve">
+    <value>Write logs</value>
+  </data>
+  <data name="LogEnabledDesc" xml:space="preserve">
+    <value>Writes what the app does to error.txt and debug.txt in the log folder, for troubleshooting. When off, nothing is written; existing files are left untouched, and the switch can be turned back on any time.</value>
+  </data>
+  <data name="LogCleanLabel" xml:space="preserve">
+    <value>Auto-clean threshold</value>
+  </data>
+  <data name="LogCleanDefault" xml:space="preserve">
+    <value>20 MB (default)</value>
+  </data>
+  <data name="LogCleanNever" xml:space="preserve">
+    <value>Never clean up</value>
+  </data>
+  <data name="LogCleanDesc" xml:space="preserve">
+    <value>Logs are appended run after run and never shrink, so the threshold counts file size, not days: files past the threshold are emptied whole at the next start-up. "Never clean up" keeps them forever - the button below clears them by hand.</value>
+  </data>
+  <data name="LogCleanButton" xml:space="preserve">
+    <value>Clean up now</value>
+  </data>
+  <data name="LogCleanNowDesc" xml:space="preserve">
+    <value>Deletes the current log files at once; recording starts over on the next show.</value>
+  </data>
+  <data name="LogSizeKb" xml:space="preserve">
+    <value>Logs currently take up {0} KB</value>
+  </data>
+  <data name="LogSizeMb" xml:space="preserve">
+    <value>Logs currently take up {0:F1} MB</value>
+  </data>
+  <!-- ================= settings: about ================= -->
+  <data name="SectionAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <!-- ================= toolbar tooltips ================= -->
+  <data name="ToolbarPreviousPage" xml:space="preserve">
+    <value>Previous slide</value>
+  </data>
+  <data name="ToolbarNextPage" xml:space="preserve">
+    <value>Next slide</value>
+  </data>
+  <data name="ToolbarThumbnails" xml:space="preserve">
+    <value>Slide thumbnails</value>
+  </data>
+  <data name="ToolbarPointer" xml:space="preserve">
+    <value>Pointer</value>
+  </data>
+  <data name="ToolbarPen" xml:space="preserve">
+    <value>Pen (click again to pick a colour)</value>
+  </data>
+  <data name="ToolbarEraser" xml:space="preserve">
+    <value>Eraser (click again to erase all ink)</value>
+  </data>
+  <data name="ToolbarFold" xml:space="preserve">
+    <value>Fold the toolbars</value>
+  </data>
+  <data name="ToolbarUnfold" xml:space="preserve">
+    <value>Unfold the toolbars</value>
+  </data>
+  <data name="ToolbarExit" xml:space="preserve">
+    <value>End the show</value>
+  </data>
+  <data name="EraserHint" xml:space="preserve">
+    <value>Drag fully right to erase this slide's ink</value>
+  </data>
+  <!-- ================= tray ================= -->
+  <data name="TraySettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <!-- ================= app dialogs ================= -->
+  <data name="AppAlreadyRunningTitle" xml:space="preserve">
+    <value>Already running</value>
+  </data>
+  <data name="AppAlreadyRunningText" xml:space="preserve">
+    <value>SimplePPSX is already running; there is nothing to start twice.</value>
+  </data>
+</root>

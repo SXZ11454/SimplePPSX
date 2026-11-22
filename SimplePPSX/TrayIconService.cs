@@ -28,10 +28,10 @@ namespace SimplePPSX
 
 		internal TrayIconService()
 		{
-			ToolStripMenuItem settingsMenuItem = new ToolStripMenuItem("设置");
+			ToolStripMenuItem settingsMenuItem = new ToolStripMenuItem(Loc.T("TraySettings"));
 			settingsMenuItem.Click += delegate { TrayIconService.ShowSettings(); };
 
-			ToolStripMenuItem exitMenuItem = new ToolStripMenuItem("退出");
+			ToolStripMenuItem exitMenuItem = new ToolStripMenuItem(Loc.T("TrayExit"));
 			exitMenuItem.Click += delegate { TrayIconService.RequestExit(); };
 
 			ContextMenuStrip menu = new ContextMenuStrip();

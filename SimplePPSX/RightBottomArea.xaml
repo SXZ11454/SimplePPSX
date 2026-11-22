@@ -3,7 +3,7 @@
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:spx="clr-namespace:SimplePPSX"
-	xmlns:ui="http://schemas.modernwpf.com/2019"
+	xmlns:loc="clr-namespace:SimplePPSX"
 	xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
 	xmlns:ei="http://schemas.microsoft.com/xaml/behaviors"
 	Width="176"
@@ -77,15 +77,15 @@
 
 		<Button x:Name="PreviousButton" Grid.Column="0"
 				Style="{DynamicResource Style.ToolbarButton}"
-				ToolTip="上一页"
+				ToolTip="{loc:Loc ToolbarPreviousPage}"
 				Click="Previous_Click">
-			<ui:FontIcon x:Name="PreviousIcon" Glyph="&#xE5CB;" FontSize="20"
+			<TextBlock x:Name="PreviousIcon" Text="&#xE5CB;" FontSize="20"
 						 FontFamily="{DynamicResource Font.MaterialSymbolsSharp}" />
 		</Button>
 
 		<Button x:Name="ThumbnailButton" Grid.Column="1"
 				Style="{DynamicResource Style.ToolbarButton}"
-				ToolTip="幻灯片缩略图"
+				ToolTip="{loc:Loc ToolbarThumbnails}"
 				Click="Thumbnail_Click">
 			<TextBlock x:Name="RightSlideIndexTextBlock"
 					   FontFamily="Microsoft YaHei UI"
@@ -95,9 +95,9 @@
 
 		<Button x:Name="NextButton" Grid.Column="2"
 				Style="{DynamicResource Style.ToolbarButton}"
-				ToolTip="下一页"
+				ToolTip="{loc:Loc ToolbarNextPage}"
 				Click="Next_Click">
-			<ui:FontIcon x:Name="NextIcon" Glyph="&#xE5CC;" FontSize="20"
+			<TextBlock x:Name="NextIcon" Text="&#xE5CC;" FontSize="20"
 						 FontFamily="{DynamicResource Font.MaterialSymbolsSharp}" />
 		</Button>
 

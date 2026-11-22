@@ -179,9 +179,9 @@ namespace SimplePPSX
 			}
 			if (total < 1024L * 1024L)
 			{
-				return string.Format("当前日志占用 {0} KB", Math.Max(1, (int)(total / 1024L)));
+				return Loc.T("LogSizeKb", Math.Max(1, (int)(total / 1024L)));
 			}
-			return string.Format("当前日志占用 {0:F1} MB", (double)total / (1024.0 * 1024.0));
+			return Loc.T("LogSizeMb", (double)total / (1024.0 * 1024.0));
 		}
 	}
 }

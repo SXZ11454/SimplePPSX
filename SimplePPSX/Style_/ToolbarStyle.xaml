@@ -2,7 +2,7 @@
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:spx="clr-namespace:SimplePPSX"
-	xmlns:ui="http://schemas.modernwpf.com/2019">
+	xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls">
 
 	<!-- Decides which of a thumbnail entry's two columns is the fixed
 	     number column and which is the flexible image column; see
@@ -15,8 +15,8 @@
 	<!-- =========================================================
 	     The pieces of UI that float above PowerPoint while presenting:
 	     three toolbars plus the thumbnail panels. Everything is built
-	     on ModernWpfUI controls (Button / ToggleButton / ListBox /
-	     Flyout), and every corner is square.
+	     on plain WPF primitives (Button / ToggleButton / ListBox /
+	     Popup), and every corner is square.
 
 	     The icons are glyphs from Material Symbols Sharp, shipped with
 	     the app in Fonts and named by the Font.MaterialSymbolsSharp
@@ -56,9 +56,8 @@
 	     None of the ten Toolbar*Brush resources is declared here: they are
 	     stamped into the application resources by ToolbarTheme.Apply, from
 	     a light and a dark table, and restamped on every theme switch. They
-	     carry no alpha on purpose: WPF freezes freezable resources (and
-	     ModernWpf's ThemeManager freezes the application resources as
-	     well), so the opacity cannot be written onto a brush. The alpha
+	     carry no alpha on purpose: WPF freezes freezable resources, so the
+	     opacity cannot be written onto a brush. The alpha
 	     lives on the Rectangles themselves, driven by ToolbarAppearance,
 	     which registers each of them. The light colours match the old
 	     design: backdrop #A0FFFFFF, outline and hairlines #80666666.
@@ -87,7 +86,7 @@
 
 	     Putting both the base styles and the toolbar styles in the one
 	     dictionary that is merged last sidesteps the whole problem, and it is
-	     also what SimpleRollCall does: it redefines ModernWpf's
+	     also what SimpleRollCall does: it redefines the platform's
 	     DefaultButtonStyle inside its own last-merged SquareCorners.xaml
 	     rather than referencing the library's copy. -->
 
@@ -130,13 +129,20 @@
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type Slider}">
 					<Grid Background="Transparent">
-						<!-- The pale plate the bar runs inside.
-						     The accent fill and the untravelled part are drawn on top of
-						     this rather than being the whole bar, so the track reads as a
-						     groove wrapped in a light background instead of two loose
-						     strips floating on the panel. -->
+						<!-- The pale plate the bar runs inside, with the same 2px
+							#666 frame every floating panel carries (the eraser
+							menu's values row, the colour grid, the thumbnail
+							dividers). It used to be the one frameless surface
+							on the bar, which is what made it read as a groove
+							instead of a panel.
+							The accent fill and the untravelled part are drawn on top of
+							this rather than being the whole bar, so the track still reads as a
+							groove wrapped in a light background instead of two loose
+							strips floating on the panel. -->
 						<Border Height="26" VerticalAlignment="Center"
-								Background="{DynamicResource ToolbarTrackPlateBrush}" />
+								Background="{DynamicResource ToolbarTrackPlateBrush}"
+								BorderBrush="#FF666666" BorderThickness="2"
+								SnapsToDevicePixels="True" />
 
 						<!-- The done tick.
 						     Centred on the BAR, not on the handle, so it reads as "this is
@@ -180,13 +186,16 @@
 									<Thumb.Template>
 										<ControlTemplate TargetType="{x:Type Thumb}">
 											<Grid Background="Transparent" SnapsToDevicePixels="True">
-												<!-- A plain white handle with a #666 outline. It used to carry a
-											     second, transparent half that filled with a darker accent
-											     while the mouse was held on it. That was removed: the
-											     requirement is that holding the slider changes nothing,
-											     and the state of the action is shown once, at the end,
-											     by the tick in the middle of the bar. -->
-												<Border Background="#FFFFFFFF" BorderBrush="#FF666666" BorderThickness="1" />
+												<!-- A plain white handle with the 2px #666 outline the
+											     floating panels carry. It used to be 1px and to
+											     carry a second, transparent half that filled with a
+											     darker accent while the mouse was held on it. The
+											     half was removed earlier (holding the slider changes
+											     nothing, the state of the action is shown once, at
+											     the end, by the tick in the middle of the bar), and
+											     the outline was brought up to 2px so the handle
+											     matches the panels around it. -->
+												<Border Background="#FFFFFFFF" BorderBrush="#FF666666" BorderThickness="2" />
 											</Grid>
 										</ControlTemplate>
 									</Thumb.Template>
@@ -267,41 +276,13 @@
 	     so they are written out three times rather than parameterised.
 	     ========================================================= -->
 
-	<!-- Shown while a thumbnail is still being analysed; the old line-art frame. -->
-	<DrawingImage x:Key="ImageSource.Placeholder">
-		<DrawingImage.Drawing>
-			<DrawingGroup>
-				<DrawingGroup.Children>
-					<GeometryDrawing Brush="{x:Null}">
-						<GeometryDrawing.Pen>
-							<Pen Brush="#FFDDDDDD" Thickness="1" StartLineCap="Flat" EndLineCap="Flat" LineJoin="Miter" />
-						</GeometryDrawing.Pen>
-						<GeometryDrawing.Geometry>
-							<StreamGeometry>M0,0 L36,0 L36,28 L0,28 L0,0</StreamGeometry>
-						</GeometryDrawing.Geometry>
-					</GeometryDrawing>
-					<GeometryDrawing Brush="#FFDDDDDD">
-						<GeometryDrawing.Geometry>
-							<RectangleGeometry Rect="6,8,24,1" />
-						</GeometryDrawing.Geometry>
-					</GeometryDrawing>
-					<GeometryDrawing Brush="#FFDDDDDD">
-						<GeometryDrawing.Geometry>
-							<RectangleGeometry Rect="6,13,18,1" />
-						</GeometryDrawing.Geometry>
-					</GeometryDrawing>
-					<GeometryDrawing Brush="#FFDDDDDD">
-						<GeometryDrawing.Geometry>
-							<RectangleGeometry Rect="6,18,12,1" />
-						</GeometryDrawing.Geometry>
-					</GeometryDrawing>
-				</DrawingGroup.Children>
-			</DrawingGroup>
-		</DrawingImage.Drawing>
-	</DrawingImage>
+	<!-- The placeholder line-art frame that used to sit behind an unloaded
+	     thumbnail is gone: Style.ThumbnailItem0/1440/3800 now show a spinning
+	     MahApps ProgressRing over the empty plate instead (the trigger below
+	     toggles it). -->
 
 	<!-- Tag carries IsPptThumbnail so the template can decide between the real
-	     thumbnail and the placeholder with a single trigger, instead of a
+	     thumbnail and the loading state with a single trigger, instead of a
 	     converter in code. -->
 	<Style x:Key="Style.ThumbnailItem0" TargetType="{x:Type ListBoxItem}">
 		<Setter Property="HorizontalAlignment" Value="Center" />
@@ -399,13 +380,25 @@
 								Background="#FFFFFFFF"
 								SnapsToDevicePixels="True">
 							<Image x:Name="SlideImage" Stretch="Fill" Source="{Binding BitmapImage}" />
+							<!-- While nothing is decoded yet the entry keeps spinning:
+							     the ring sits over the empty plate until (and unless)
+							     the real BitmapImage arrives, replacing the old
+							     never-changing placeholder drawing. -->
+							<mah:ProgressRing x:Name="ThumbnailLoadingRing"
+								Width="22" Height="22"
+								IsActive="True"
+								Visibility="Collapsed"
+								Focusable="False" IsHitTestVisible="False" />
 							<Border x:Name="SelectionRing"
 								BorderThickness="2" BorderBrush="Transparent" />
 						</Grid>
 					</Grid>
 					<ControlTemplate.Triggers>
 						<Trigger Property="Tag" Value="False">
-							<Setter TargetName="SlideImage" Property="Source" Value="{StaticResource ImageSource.Placeholder}" />
+							<!-- Not loaded yet: no image, and the loading ring keeps
+							     spinning over the plate instead of a fixed drawing. -->
+							<Setter TargetName="SlideImage" Property="Source" Value="{x:Null}" />
+							<Setter TargetName="ThumbnailLoadingRing" Property="Visibility" Value="Visible" />
 						</Trigger>
 						<!-- Not the current slide: no border at all. The ring is
 								always present and always the same width - only its
@@ -506,13 +499,25 @@
 								Background="#FFFFFFFF"
 								SnapsToDevicePixels="True">
 							<Image x:Name="SlideImage" Stretch="Fill" Source="{Binding BitmapImage}" />
+							<!-- While nothing is decoded yet the entry keeps spinning:
+							     the ring sits over the empty plate until (and unless)
+							     the real BitmapImage arrives, replacing the old
+							     never-changing placeholder drawing. -->
+							<mah:ProgressRing x:Name="ThumbnailLoadingRing"
+								Width="22" Height="22"
+								IsActive="True"
+								Visibility="Collapsed"
+								Focusable="False" IsHitTestVisible="False" />
 							<Border x:Name="SelectionRing"
 								BorderThickness="2" BorderBrush="Transparent" />
 						</Grid>
 					</Grid>
 					<ControlTemplate.Triggers>
 						<Trigger Property="Tag" Value="False">
-							<Setter TargetName="SlideImage" Property="Source" Value="{StaticResource ImageSource.Placeholder}" />
+							<!-- Not loaded yet: no image, and the loading ring keeps
+							     spinning over the plate instead of a fixed drawing. -->
+							<Setter TargetName="SlideImage" Property="Source" Value="{x:Null}" />
+							<Setter TargetName="ThumbnailLoadingRing" Property="Visibility" Value="Visible" />
 						</Trigger>
 						<!-- Not the current slide: no border at all. The ring is
 								always present and always the same width - only its
@@ -611,13 +616,23 @@
 								Background="#FFFFFFFF"
 								SnapsToDevicePixels="True">
 							<Image x:Name="SlideImage" Stretch="Fill" Source="{Binding BitmapImage}" />
+							<!-- Same loading ring as the other two tiers, scaled for
+							     the 4K panel's bigger plate. -->
+							<mah:ProgressRing x:Name="ThumbnailLoadingRing"
+								Width="36" Height="36"
+								IsActive="True"
+								Visibility="Collapsed"
+								Focusable="False" IsHitTestVisible="False" />
 							<Border x:Name="SelectionRing"
 								BorderThickness="6" BorderBrush="Transparent" />
 						</Grid>
 					</Grid>
 					<ControlTemplate.Triggers>
 						<Trigger Property="Tag" Value="False">
-							<Setter TargetName="SlideImage" Property="Source" Value="{StaticResource ImageSource.Placeholder}" />
+							<!-- Not loaded yet: no image, and the loading ring keeps
+							     spinning over the plate instead of a fixed drawing. -->
+							<Setter TargetName="SlideImage" Property="Source" Value="{x:Null}" />
+							<Setter TargetName="ThumbnailLoadingRing" Property="Visibility" Value="Visible" />
 						</Trigger>
 						<!-- Not the current slide: no border at all. The ring is
 								always present and always the same width - only its
@@ -640,8 +655,9 @@
 		</Setter>
 	</Style>
 
-	<!-- The list itself: no ModernWpf chrome (its default brings a border and rounded
-	     corners), fully transparent, the Rectangle behind it is the backdrop. -->
+	<!-- The list itself: no chrome beyond what it needs (a default ListBox brings a
+	     border and rounded corners), fully transparent, the Rectangle behind it is
+	     the backdrop. -->
 	<Style x:Key="Style.ThumbnailListBase" TargetType="{x:Type ListBox}">
 		<Setter Property="SelectionMode" Value="Single" />
 		<Setter Property="Background" Value="Transparent" />
