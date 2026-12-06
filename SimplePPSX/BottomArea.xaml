@@ -358,9 +358,20 @@
             <!-- same 2px outline as the expanded bar, and the glyph sized 1.5x
 			     like every other toolbar icon gets, per the user's design for
 			     this button: one button wide, half a button tall, the glyph
-			     carrying it. The tier storyboards write the same number. -->
+			     carrying it. The tier storyboards write the same number.
+
+			     Alignment and colour are spelled out because this TextBlock is
+			     a bare child of the bar, not a button's content: it used to be
+			     a ui:FontIcon, whose own template centred the glyph and whose
+			     default foreground followed the theme - a bare TextBlock
+			     stretches left-and-top and inherits plain black, which put the
+			     glyph in the bar's corner and made it vanish on the dark
+			     theme. The foreground is the same brush the toolbar buttons
+			     read, so light and dark follow the stamped palette. -->
             <TextBlock x:Name="ExpandIcon" Text="&#xE5CE;" FontSize="33"
-					 FontFamily="{DynamicResource Font.MaterialSymbolsSharp}" />
+					 FontFamily="{DynamicResource Font.MaterialSymbolsSharp}"
+					 HorizontalAlignment="Center" VerticalAlignment="Center"
+					 Foreground="{DynamicResource ToolbarForegroundBrush}" />
             <Button x:Name="ExpandButton"
 				Style="{DynamicResource Style.ToolbarButton}"
 				ToolTip="{loc:Loc ToolbarUnfold}"
