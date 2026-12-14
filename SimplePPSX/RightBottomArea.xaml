@@ -8,17 +8,17 @@
 	xmlns:ei="http://schemas.microsoft.com/xaml/behaviors"
 	Width="176"
 	Height="56">
-	<!-- Right toolbar, horizontal variant (used by Office 2016 and newer).
+	<!-- Right toolbar, along the bottom edge.
      Structurally identical to the left one; placement is left to MainWindow, which
-     pins the row along the bottom edge.
-     Why FontIcon rather than SymbolIcon: see the note in LeftArea.xaml.
+     pins the row along the bottom edge. The old vertical variant (RightArea,
+     Office before 2016) was removed; this is the only right toolbar now.
 
      The Adaptive states no longer resize RootGrid, and the long note in
      LeftBottomArea.xaml explains why: MinWindowWidth="0" matches every window, so
      Adaptive0 was shrinking this Grid to 92x30 inside a 176x56 control, which left
      the three buttons overlapping each other in Width="*" columns of a 92px grid.
      The topmost button then took every click aimed at the other two. The tiers
-     still scale the glyphs, exactly as LeftArea does. -->
+     still scale the glyphs. -->
 
 	<Grid x:Name="RootGrid">
 		<VisualStateManager.VisualStateGroups>
@@ -26,13 +26,13 @@
 				<VisualState x:Name="Adaptive0">
 					<Storyboard>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="PreviousIcon" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="14" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="14" />
 						</DoubleAnimationUsingKeyFrames>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="NextIcon" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="14" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="14" />
 						</DoubleAnimationUsingKeyFrames>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="RightSlideIndexTextBlock" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="7" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="7" />
 						</DoubleAnimationUsingKeyFrames>
 					</Storyboard>
 				</VisualState>
@@ -40,13 +40,13 @@
 				<VisualState x:Name="Adaptive3800">
 					<Storyboard>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="PreviousIcon" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="36" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="36" />
 						</DoubleAnimationUsingKeyFrames>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="NextIcon" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="36" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="36" />
 						</DoubleAnimationUsingKeyFrames>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="RightSlideIndexTextBlock" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="17" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="17" />
 						</DoubleAnimationUsingKeyFrames>
 					</Storyboard>
 				</VisualState>

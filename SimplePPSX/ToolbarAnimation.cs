@@ -6,23 +6,29 @@ using System.Windows.Media.Animation;
 namespace SimplePPSX
 {
 	/// <summary>
-	/// The rise / sink animation of the toolbars and their tool panels.
+	/// The movement animations of the toolbars, their tool panels and the thumbnail
+	/// panels.
 	///
 	/// Every fold and unfold is pure MOVEMENT. An element that folds starts in its
-	/// slot, travels down and leaves through the bottom edge of the window; an element
-	/// that unfolds starts below that edge and travels up into its slot. Opacity is
-	/// never animated here. A fold that only faded out read as "the toolbar vanished"
-	/// instead of "the toolbar went down", which is the whole reason this class
-	/// measures the travel distance it does (see <see cref="OffScreenDistanceOf"/>):
-	/// once the element is outside the window it does not need to be transparent, it
-	/// simply is not drawn.
+	/// slot, travels down and leaves through the bottom edge of the window; an
+	/// element that unfolds starts below that edge and travels up into its slot.
+	/// Opacity is never animated here. A fold that only faded out read as "the
+	/// toolbar vanished" instead of "the toolbar went down", which is the whole
+	/// reason this class measures the travel distance it does (see
+	/// <see cref="OffScreenDistanceOf"/>): once the element is outside the window it
+	/// does not need to be transparent, it simply is not drawn.
 	///
-	/// The rise takes <see cref="EntryDurationSeconds"/> = 0.5 seconds and decelerates
-	/// into place (ExponentialEase, ease-out); the sink takes
-	/// <see cref="ExitDurationSeconds"/> = 0.3 seconds and accelerates out (CubicEase,
-	/// ease-in), because pulling back in feels snappier than leaving. There is no
-	/// overshoot and no bounce: an earlier version shot past its slot by 8px and
-	/// settled back, which read as a bounce and was not wanted.
+	/// EVERY animation in this class is LINEAR - no easing functions anywhere. That
+	/// is the user's explicit ruling: constant-speed motion reads as calmer on a
+	/// presentation overlay, and a linear clock is the cheapest there is to run.
+	/// Where an eased curve used to shape a rise or a slide, the same duration now
+	/// runs at a constant rate.
+	///
+	/// The rise takes <see cref="EntryDurationSeconds"/> = 0.5 seconds; the sink
+	/// takes <see cref="ExitDurationSeconds"/> = 0.3 seconds, because pulling back
+	/// in feels snappier than leaving. There is no overshoot and no bounce: an
+	/// earlier version shot past its slot by 8px and settled back, which read as a
+	/// bounce and was not wanted.
 	///
 	/// Opacity is set, but as a plain value rather than an animation: FloatUp writes
 	/// the resting 1.0 before the element can be drawn, which is what undoes the zero
@@ -30,7 +36,7 @@ namespace SimplePPSX
 	/// side toolbars. A running opacity clock is cancelled for the same reason - a
 	/// base value cannot be read underneath one.
 	///
-	/// Both animations are started with BeginAnimation rather than through a
+	/// Both rise and sink are started with BeginAnimation rather than through a
 	/// Storyboard, and that is not a style choice. A Storyboard whose target is a
 	/// Transform silently does nothing: Storyboard.SetTarget stores the Freezable as
 	/// a name reference inside the storyboard, the transform is not registered in the
@@ -39,10 +45,11 @@ namespace SimplePPSX
 	/// used to fade in but never move. BeginAnimation targets the object directly and
 	/// cannot fail that way.
 	///
-	/// The thumbnail panels are the one exception: they slide in sideways with a fade
-	/// of their own (<see cref="SlideIn"/> / <see cref="SlideOut"/>), because they
-	/// stand at the left and right screen edges, where rising from below would read as
-	/// a separate box dropping into place rather than as the toolbars opening out.
+	/// The thumbnail and tool panels are the exception to all of the above: they do
+	/// not slide or travel at all. Opening one EXTENDS its host upward - the host's
+	/// height grows from zero with the bottom edge pinned, so the panel reads as
+	/// unfolding out of the toolbar it belongs to - and closing retracts the same
+	/// way. See <see cref="ExtendUp"/> and <see cref="RetractDown"/>.
 	/// </summary>
 	internal static class ToolbarAnimation
 	{
@@ -51,6 +58,9 @@ namespace SimplePPSX
 
 		/// <summary>Pulling back in is quicker than rising, which feels snappier.</summary>
 		private const double ExitDurationSeconds = 0.3;
+
+		/// <summary>Length of one panel extension or retraction, in seconds.</summary>
+		internal const double ExtendDurationSeconds = 0.3;
 
 		/// <summary>
 		/// How far past the bottom edge the travel goes, so a pixel of the element
@@ -61,14 +71,9 @@ namespace SimplePPSX
 		/// <summary>Used when the element has no measurable height yet.</summary>
 		private const double FallbackDistance = 48.0;
 
-		/// <summary>
-		/// Cap on the sideways slide of the thumbnail panels only. The vertical travel
-		/// is deliberately not capped: it has to be enough to leave the window.
-		/// </summary>
-		private const double MaxDistance = 160.0;
-
 		private static readonly Duration EntryDuration = new Duration(TimeSpan.FromSeconds(EntryDurationSeconds));
 		private static readonly Duration ExitDuration = new Duration(TimeSpan.FromSeconds(ExitDurationSeconds));
+		private static readonly Duration ExtendDuration = new Duration(TimeSpan.FromSeconds(ExtendDurationSeconds));
 
 		/// <summary>Returns (and installs if needed) the TranslateTransform that carries the animation.</summary>
 		internal static TranslateTransform GetTransform(FrameworkElement element)
@@ -113,21 +118,21 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
-		/// Slides an element in from the side, instead of up from below.
+		/// Extends a host upward: its height grows from zero to
+		/// <paramref name="targetHeight"/> with the element's BOTTOM edge pinned,
+		/// so whatever stands inside it unfolds upward out of the thing below.
 		///
-		/// The thumbnail panels use this rather than <see cref="FloatUp"/>. They are
-		/// tall panels standing at the left and right edges of the screen, so rising
-		/// reads as a separate box dropping into place; coming in from the screen edge
-		/// reads as part of the toolbars opening out. The right-hand panel therefore
-		/// travels in the opposite direction to the left-hand one.
+		/// This is how the thumbnail panels open (each one stands in a host that
+		/// also holds its side toolbar) and how the eraser and colour panels open
+		/// (each host stands directly above the centre toolbar). The element inside
+		/// is bottom-aligned, so growing the host's height moves only its top edge.
 		///
-		/// Everything else follows FloatUp: same curve, same duration, same treatment
-		/// of the resting values. It does keep its fade, and that is deliberate - the
-		/// sideways travel is a third of the panel's width rather than a trip off the
-		/// screen, so the fade is what carries the last of the move.
-		/// <paramref name="fromLeft"/> only chooses the axis and the sign.
+		/// A completed extension leaves the height AT the target as the base value:
+		/// the caller re-derives the target when the layout under it changes
+		/// (ApplyToolbarPlacements on a tier switch), so nothing here needs to hold
+		/// a clock open.
 		/// </summary>
-		internal static void SlideIn(FrameworkElement element, bool fromLeft)
+		internal static void ExtendUp(FrameworkElement element, double targetHeight)
 		{
 			if (element == null)
 			{
@@ -137,54 +142,37 @@ namespace SimplePPSX
 			element.Visibility = Visibility.Visible;
 			element.IsHitTestVisible = true;
 
-			TranslateTransform transform = GetTransform(element);
-			double distance = HorizontalDistanceOf(element);
+			// Cancel whatever height clock is running before writing the base value,
+			// exactly as Begin does for the transform: two animations on one property
+			// would fight, and the from value below has to be the base value.
+			element.BeginAnimation(FrameworkElement.HeightProperty, null);
+			element.Height = 0.0;
 
-			// A panel pinned to the left starts to the left of its slot; one pinned to
-			// the right starts to the right of it. Both slide towards the centre.
-			double from = fromLeft ? -distance : distance;
-
-			DoubleAnimationUsingKeyFrames slide = new DoubleAnimationUsingKeyFrames
+			DoubleAnimation extend = new DoubleAnimation(0.0, targetHeight, ExtendDuration)
 			{
-				Duration = EntryDuration
+				FillBehavior = FillBehavior.Stop
 			};
-			slide.KeyFrames.Add(new EasingDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero)) { EasingFunction = null });
-			slide.KeyFrames.Add(new EasingDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(EntryDuration.TimeSpan))
+			extend.Completed += delegate
 			{
-				EasingFunction = new ExponentialEase { Exponent = 5.0, EasingMode = EasingMode.EaseOut }
-			});
-
-			DoubleAnimation fade = new DoubleAnimation
-			{
-				From = 0.0,
-				To = 1.0,
-				Duration = EntryDuration,
-				FillBehavior = FillBehavior.Stop,
-				EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+				// Fold the animated value into the base, so the height rests at the
+				// target with no clock attached.
+				element.BeginAnimation(FrameworkElement.HeightProperty, null);
+				element.Height = targetHeight;
 			};
-
-			// The fade is Stop, so the animated value is thrown away the moment it ends
-			// and Opacity falls back to whatever base value the caller left - the
-			// resting values therefore have to be written here. Begin does the same
-			// job for the transform, on the rise's own Completed.
-			fade.Completed += delegate
-			{
-				element.Opacity = 1.0;
-				transform.X = 0.0;
-				transform.Y = 0.0;
-			};
-
-			transform.BeginAnimation(TranslateTransform.XProperty, slide);
-			element.BeginAnimation(UIElement.OpacityProperty, fade);
+			element.BeginAnimation(FrameworkElement.HeightProperty, extend);
 		}
 
 		/// <summary>
-		/// Slides an element out towards the side it came from. Collapses it afterwards
-		/// through <paramref name="completed"/>, for the same reason FloatDown needs a
-		/// caller-supplied collapse: an animation's Completed event is not raised when a
-		/// later animation on the same property replaces it.
+		/// Retracts a host that <see cref="ExtendUp"/> opened: the height runs back
+		/// down to zero and the caller's <paramref name="completed"/> decides what
+		/// the collapsed element becomes (usually Visibility=Collapsed and an auto
+		/// height again).
+		///
+		/// The collapse is the caller's job on a timer as well as here, for the same
+		/// reason FloatDown needs a caller-supplied collapse: WPF does not raise
+		/// Completed when a later animation on the same property replaces this one.
 		/// </summary>
-		internal static void SlideOut(FrameworkElement element, bool toLeft, Action completed)
+		internal static void RetractDown(FrameworkElement element, Action completed)
 		{
 			if (element == null)
 			{
@@ -192,7 +180,6 @@ namespace SimplePPSX
 				{
 					completed();
 				}
-
 				return;
 			}
 
@@ -202,58 +189,43 @@ namespace SimplePPSX
 				{
 					completed();
 				}
-
 				return;
 			}
 
 			element.IsHitTestVisible = false;
-			TranslateTransform transform = GetTransform(element);
-			double distance = HorizontalDistanceOf(element);
-			double to = toLeft ? -distance : distance;
 
-			DoubleAnimationUsingKeyFrames slide = new DoubleAnimationUsingKeyFrames { Duration = ExitDuration };
-			slide.KeyFrames.Add(new EasingDoubleKeyFrame(0.0, KeyTime.FromTimeSpan(TimeSpan.Zero)) { EasingFunction = null });
-			slide.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromTimeSpan(ExitDuration.TimeSpan))
+			// From wherever the extension left it, not from a stale zero: an open
+			// caught mid-extend retracts from the height it really has.
+			double from = element.Height;
+			if (double.IsNaN(from) || from <= 0.0)
 			{
-				EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn }
-			});
+				from = element.ActualHeight;
+			}
+			if (double.IsNaN(from) || from <= 0.0)
+			{
+				// Nothing to retract: collapse straight away.
+				if (completed != null)
+				{
+					completed();
+				}
+				return;
+			}
 
-			DoubleAnimation fade = new DoubleAnimation
+			DoubleAnimation retract = new DoubleAnimation(from, 0.0, ExtendDuration)
 			{
-				From = 1.0,
-				To = 0.0,
-				Duration = ExitDuration,
-				FillBehavior = FillBehavior.Stop,
-				EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+				FillBehavior = FillBehavior.Stop
 			};
-
-			fade.Completed += delegate
+			retract.Completed += delegate
 			{
-				element.Opacity = 1.0;
-				transform.X = 0.0;
-				transform.Y = 0.0;
+				element.BeginAnimation(FrameworkElement.HeightProperty, null);
+				element.Height = 0.0;
 
 				if (completed != null)
 				{
 					completed();
 				}
 			};
-
-			transform.BeginAnimation(TranslateTransform.XProperty, slide);
-			element.BeginAnimation(UIElement.OpacityProperty, fade);
-		}
-
-		private static double HorizontalDistanceOf(FrameworkElement element)
-		{
-			// A third of its own width, capped: a full-width slide would take the panel
-			// off screen for the whole animation on a wide display.
-			double distance = element.ActualWidth / 3.0;
-			if (double.IsNaN(distance) || distance <= 0.0)
-			{
-				return FallbackDistance;
-			}
-
-			return distance > MaxDistance ? MaxDistance : distance;
+			element.BeginAnimation(FrameworkElement.HeightProperty, retract);
 		}
 
 		/// <summary>
@@ -422,38 +394,13 @@ namespace SimplePPSX
 				string.IsNullOrEmpty(element.Name) ? element.GetType().Name : element.Name,
 				distance, element.ActualHeight, duration.TimeSpan.TotalSeconds));
 
+			// Linear keyframes only: the class doc carries the user's ruling, and
+			// LinearDoubleKeyFrame is the constant-rate frame - no easing function
+			// anywhere on the clock.
 			DoubleAnimationUsingKeyFrames rise = new DoubleAnimationUsingKeyFrames();
 			rise.Duration = duration;
-			rise.KeyFrames.Add(new EasingDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero))
-			{
-				// the value at t=0 only; the easing lives on the second keyframe
-				EasingFunction = null
-			});
-
-			if (entering)
-			{
-				// One keyframe pair only: from the off-screen offset up to exactly zero,
-				// decelerating. There is deliberately no overshoot - see the note on the
-				// class. The value still curves, so it is not a constant-speed slide.
-				rise.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromTimeSpan(duration.TimeSpan))
-				{
-					EasingFunction = new ExponentialEase
-					{
-						Exponent = 5.0,
-						EasingMode = EasingMode.EaseOut
-					}
-				});
-			}
-			else
-			{
-				rise.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromTimeSpan(duration.TimeSpan))
-				{
-					EasingFunction = new CubicEase
-					{
-						EasingMode = EasingMode.EaseIn
-					}
-				});
-			}
+			rise.KeyFrames.Add(new LinearDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+			rise.KeyFrames.Add(new LinearDoubleKeyFrame(to, KeyTime.FromTimeSpan(duration.TimeSpan)));
 
 			// ALWAYS attached, not only when a completion callback was supplied, and
 			// attached before the animation starts: WPF does not raise Completed when

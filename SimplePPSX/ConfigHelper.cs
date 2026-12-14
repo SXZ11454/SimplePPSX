@@ -209,6 +209,22 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
+		/// How far an opening panel may extend upward, as a percentage of the room
+		/// above its toolbar. Default 50. See MainWindow's thumbnail open path.
+		/// </summary>
+		public static int PanelExpandPercent
+		{
+			get
+			{
+				return ConfigHelper.ConfigController.PanelExpandPercent;
+			}
+			set
+			{
+				ConfigHelper.ConfigController.PanelExpandPercent = value;
+			}
+		}
+
+		/// <summary>
 		/// The interface language: "system" / "zh" / "en". Read once at start-up
 		/// by <see cref="Loc.ApplyLanguage"/>; the settings page writes it and
 		/// the change lands on the next launch.

@@ -625,7 +625,9 @@ namespace SimplePPSX
 		/// twice), and the pixel left against rounding.
 		///
 		/// Used as the floor on a panel that would otherwise match a toolbar narrower
-		/// than one entry - the vertical side toolbars of Office 2013 and older. Doing
+		/// than one entry. No current toolbar is that narrow, so the floor never
+		/// applies today; it guards the arithmetic against a toolbar that has not
+		/// been measured yet reporting something absurd. Doing
 		/// the arithmetic here rather than at the call site is what keeps it from
 		/// drifting away from <see cref="MeasureContentWidth"/>, which takes off the
 		/// same things.

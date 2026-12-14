@@ -187,6 +187,16 @@
   <data name="IdleOpacityDesc" xml:space="preserve">
     <value>The opacity the side toolbars dim to, as an absolute value (30 means 30% opacity). Applies immediately.</value>
   </data>
+  <!-- ================= settings: panel extension ================= -->
+  <data name="SectionPanels" xml:space="preserve">
+    <value>Panel extension</value>
+  </data>
+  <data name="PanelExpandLabel" xml:space="preserve">
+    <value>Extend upward up to</value>
+  </data>
+  <data name="PanelExpandDesc" xml:space="preserve">
+    <value>When a thumbnail panel opens, it extends upward to at most this percentage of the room above its toolbar - 50% (half) by default. Smaller keeps more of the screen free; larger shows more pages at once. Applies immediately.</value>
+  </data>
   <!-- ================= settings: logs ================= -->
   <data name="SectionLogs" xml:space="preserve">
     <value>Logs</value>

@@ -245,6 +245,27 @@ namespace SimplePPSX
 		private static readonly string SidebarsIdleOpacityKey = "SidebarsIdleOpacity";
 
 		/// <summary>
+		/// How far an opening panel may extend upward, as a percentage of the room
+		/// between the toolbar row and the top of the screen. Default 50: a panel
+		/// unfolds to half of what is above its toolbar. Consumed by
+		/// MainWindow's thumbnail open path (ThumbnailPanelCapHeight); the
+		/// settings page prints and edits it.
+		/// </summary>
+		public int PanelExpandPercent
+		{
+			get
+			{
+				return base.GetSettingValue(ConfigController.PanelExpandPercentKey, 50);
+			}
+			set
+			{
+				base.SetSettingValue(ConfigController.PanelExpandPercentKey, value);
+			}
+		}
+
+		private static readonly string PanelExpandPercentKey = "PanelExpandPercent";
+
+		/// <summary>
 		/// The interface language: "system" (follow the OS), "zh" (Simplified
 		/// Chinese, the neutral resource set) or "en". Applied at start-up only;
 		/// the settings page saves it and tells the user it takes effect on the

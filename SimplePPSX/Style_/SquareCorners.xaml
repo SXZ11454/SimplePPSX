@@ -871,11 +871,7 @@
                                   Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
                                   From="-90"
                                   To="0"
-                                  Duration="00:00:00.167">
-                                  <DoubleAnimation.EasingFunction>
-                                      <CircleEase EasingMode="EaseOut" />
-                                  </DoubleAnimation.EasingFunction>
-                              </DoubleAnimation>
+                                  Duration="00:00:00.167" />
                           </Storyboard>
                       </BeginStoryboard>
                   </Trigger.EnterActions>
@@ -1152,11 +1148,7 @@
                                   Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
                                   From="-90"
                                   To="0"
-                                  Duration="00:00:00.167">
-                                  <DoubleAnimation.EasingFunction>
-                                      <CircleEase EasingMode="EaseOut" />
-                                  </DoubleAnimation.EasingFunction>
-                              </DoubleAnimation>
+                                  Duration="00:00:00.167" />
                           </Storyboard>
                       </BeginStoryboard>
                   </Trigger.EnterActions>

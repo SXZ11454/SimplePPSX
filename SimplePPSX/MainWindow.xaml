@@ -21,18 +21,23 @@
 	  Activate() itself.
 
 	  Z-order (later Grid children sit on top):
-	    1. the eraser and pen colour panels
-	    2. the three toolbars (left / center / right)
-	    3. the full-screen click-through mask
-	    4. the two thumbnail panels  <- above the mask, see the note at the
-	                                    bottom of this file
-	    5. the QR code mask
+	    1. the full-screen click-through mask
+	    2. the QR code mask
+	    3. the three merged toolbar containers (left / center / right)
 
-	  The three toolbars are pinned to the bottom edge and laid out left / center /
-	  right on one row by ApplyToolbarPlacements. The thumbnail panels stand
-	  directly on top of that row, at the left and right edges, and grow upward
-	  into the space above it. The only per-UI decisions left in this file are
-	  the z-order and the empty hosting Grids.
+	  Each container is ONE box holding a toolbar and the panels that grow out of
+	  it: the left container holds the left toolbar with the left thumbnail panel,
+	  the right one mirrors it, and the centre container holds the centre toolbar
+	  with the eraser and pen colour panels. The containers sit above the mask so
+	  an open panel - and the toolbar it belongs to - stay clickable while the
+	  mask does its job everywhere else. Opening a panel extends its container
+	  upward (ToolbarAnimation.ExtendUp animates the panel host's height); the
+	  extension cap is a setting (ViewHelper.PanelExpandPercent, default 50% of
+	  the space above the toolbar row).
+
+	  The containers are pinned to the bottom edge and laid out left / center /
+	  right by ApplyToolbarPlacements. The only per-UI decisions left in this
+	  file are the z-order and the empty hosting elements.
 	-->
 	<FrameworkElement.Resources>
 		<ResourceDictionary>
@@ -107,53 +112,7 @@
 		</i:Interaction.Triggers>
 
 		<!-- ============================================================
-		     1. the eraser and pen colour panels, bottom-aligned in row 0, so
-		        they unfold upwards straight out of the centre toolbar without
-		        moving it. (The thumbnail panels are at the very bottom of this
-		        file; they had to move there to be clickable.)
-		     ============================================================ -->
-		<!-- The eraser panel and the pen colour panel. They sit in the row ABOVE the
-		     toolbars, bottom-aligned, so a panel appears directly above the centre
-		     toolbar without that toolbar moving. Both are ordinary elements rather than
-		     Flyout popups: the overlay window is full-screen, click-through and
-		     transparent, and a separate popup window had to fight all three to be
-		     visible and clickable.
-
-		     The hosts are left Visible on purpose. BottomArea collapses and shows the
-		     PANELS inside them, and a Grid with no Background and no visible child is
-		     not hit-testable, so an always-visible empty host costs nothing and cannot
-		     swallow clicks. Collapsing a host instead would hide its panel the moment
-		     it was shown. -->
-		<!-- Width tracks the centre toolbar so a panel is exactly as wide as the row it
-		     grows out of. That is what makes it read as the toolbar unfolding upwards
-		     rather than as a separate box that happens to be near it. The toolbar is
-		     sized by its own content and changes with the resolution tier, so the width
-		     is bound rather than written down. -->
-		<StackPanel x:Name="ToolPanelStack" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3"
-					HorizontalAlignment="Center" VerticalAlignment="Bottom"
-					Width="{Binding ActualWidth, ElementName=CenterToolbarHost}"
-					Background="Transparent">
-			<Grid x:Name="EraserPanelHost" />
-			<Grid x:Name="ColorPanelHost" />
-		</StackPanel>
-
-		<!-- ============================================================
-		     2. the three toolbars: left / center / right, all on one row
-		        along the bottom edge. Row 1 is the bottom row of the grid.
-		     ============================================================ -->
-		<Grid x:Name="LeftToolbarHost" Grid.Row="1" Grid.Column="0"
-			  HorizontalAlignment="Left" VerticalAlignment="Bottom" Visibility="Collapsed" />
-		<Grid x:Name="LeftBottomToolbarHost" Grid.Row="1" Grid.Column="0"
-			  HorizontalAlignment="Left" VerticalAlignment="Bottom" Visibility="Collapsed" />
-		<Grid x:Name="CenterToolbarHost" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-			  HorizontalAlignment="Center" VerticalAlignment="Bottom" Visibility="Collapsed" />
-		<Grid x:Name="RightToolbarHost" Grid.Row="1" Grid.Column="2"
-			  HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed" />
-		<Grid x:Name="RightBottomToolbarHost" Grid.Row="1" Grid.Column="2"
-			  HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed" />
-
-		<!-- ============================================================
-		     3. mask: swallows the first click while a thumbnail panel is
+		     1. mask: swallows the first click while a thumbnail panel is
 		        open, so the click closes the panel instead of reaching
 		        PowerPoint. (The whiteboard used to have a second, lower
 		        mask; it went with the whiteboard.)
@@ -165,7 +124,7 @@
 				PreviewMouseLeftButtonDown="HighMaskButton_Click" />
 
 		<!-- ============================================================
-		     4. QR code mask
+		     2. QR code mask
 		     ============================================================ -->
 		<Grid x:Name="QrGrid"
 			  Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Grid.ColumnSpan="3"
@@ -178,24 +137,47 @@
 		</Grid>
 
 		<!-- ============================================================
-		     5. the two thumbnail panel hosts, above the mask and below
-		        the QR layer.
+		     3. the merged toolbar containers.
 
-		        They used to be declared with the other hosts at the top of the
-		        grid, which put a full-screen always-hit-testable mask Button
-		        on top of them: every click on a thumbnail or on a page number
-		        was taken by the mask, which closed the panel, so nothing inside
-		        a panel could ever be clicked. Declared here, they are above the
-		        mask, and the panel keeps its own clicks - while the mask still
-		        covers the whole presentation and does its job everywhere else.
+		        Each one is a bottom-aligned vertical StackPanel: the panel
+		        hosts on top, the toolbar at the bottom, so an extending panel
+		        pushes only the container's top edge upward and the toolbar
+		        never moves.
 
-		        Row 0 only, and stretched: the panel therefore stands directly
-		        on top of the toolbar row and grows upward into the space above
-		        it, which is what SlideThumbnailPanel caps its own height to.
+		        LEFT / RIGHT: the thumbnail panel host + the side toolbar.
+		        The panel hosts keep their names (LeftThumbnailHost /
+		        RightThumbnailHost) and their explicit width, which
+		        ApplyToolbarPlacements measures from the side toolbar they
+		        stand on.
+
+		        CENTRE: the eraser / colour panel hosts + the centre toolbar.
+		        ToolPanelStack keeps the width binding to the toolbar, so a
+		        panel is exactly as wide as the row it grows out of. The two
+		        hosts are ordinary siblings of one Grid (they overlap; only
+		        one panel is ever visible), and ClipToBounds is what turns
+		        their height animation into an upward unfold: the panel inside
+		        is bottom-aligned at its full size, and the growing clip window
+		        reveals it from the bottom up.
 		     ============================================================ -->
-		<Grid x:Name="LeftThumbnailHost" Grid.Row="0" Grid.Column="0"
-			  HorizontalAlignment="Left" VerticalAlignment="Stretch" Visibility="Collapsed" />
-		<Grid x:Name="RightThumbnailHost" Grid.Row="0" Grid.Column="2"
-			  HorizontalAlignment="Right" VerticalAlignment="Stretch" Visibility="Collapsed" />
+		<StackPanel x:Name="LeftPanelHost" Grid.Row="0" Grid.Column="0" Grid.RowSpan="2"
+					HorizontalAlignment="Left" VerticalAlignment="Bottom">
+			<Grid x:Name="LeftThumbnailHost" Visibility="Collapsed" />
+			<Grid x:Name="LeftBottomToolbarHost" Visibility="Collapsed" />
+		</StackPanel>
+		<StackPanel x:Name="CenterPanelHost" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3"
+					HorizontalAlignment="Center" VerticalAlignment="Bottom">
+			<Grid x:Name="ToolPanelStack"
+					Width="{Binding ActualWidth, ElementName=CenterToolbarHost}"
+					Background="Transparent">
+				<Grid x:Name="EraserPanelHost" ClipToBounds="True" />
+				<Grid x:Name="ColorPanelHost" ClipToBounds="True" />
+			</Grid>
+			<Grid x:Name="CenterToolbarHost" Visibility="Collapsed" />
+		</StackPanel>
+		<StackPanel x:Name="RightPanelHost" Grid.Row="0" Grid.Column="2" Grid.RowSpan="2"
+					HorizontalAlignment="Right" VerticalAlignment="Bottom">
+			<Grid x:Name="RightThumbnailHost" Visibility="Collapsed" />
+			<Grid x:Name="RightBottomToolbarHost" Visibility="Collapsed" />
+		</StackPanel>
 	</Grid>
 </Window>

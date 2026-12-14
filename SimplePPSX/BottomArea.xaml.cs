@@ -151,6 +151,10 @@ namespace SimplePPSX
 		///
 		/// The slider is held in a field rather than found by name afterwards, because
 		/// there is no namescope to search once the tree is built in code.
+		///
+		/// The hint text is not here any more: it moved INSIDE the drag area, into
+		/// the slider's own template (Style.ThickSlider in ToolbarStyle.xaml), per
+		/// the user's ruling - the panel body is the slider alone.
 		/// </summary>
 		private void BuildEraserPanel()
 		{
@@ -166,7 +170,7 @@ namespace SimplePPSX
 				// A fixed 220px left a gap on the right of a wider panel.
 				HorizontalAlignment = HorizontalAlignment.Stretch,
 				Style = this.TryFindResource("Style.ThickSlider") as Style,
-				VerticalAlignment = VerticalAlignment.Center
+				VerticalAlignment = VerticalAlignment.Stretch
 			};
 
 			this.EraserPanel = new Border
@@ -184,25 +188,15 @@ namespace SimplePPSX
 				// As wide as the toolbar it grows out of, so it reads as the toolbar
 				// unfolding upwards rather than as a separate box.
 				HorizontalAlignment = HorizontalAlignment.Stretch,
+				// Pinned to the bottom of its host: the upward extension reveals the
+				// panel by raising the host's clip window over a panel that never
+				// moves, so the panel's bottom edge has to stay glued to the toolbar.
+				VerticalAlignment = VerticalAlignment.Bottom,
 				Padding = new Thickness(12, 10, 12, 10),
 				// Hidden until the button asks for it, and it stays in the layout slot
 				// so the toolbar does not reflow when it appears.
 				Visibility = Visibility.Collapsed,
-				Child = new StackPanel
-				{
-					Children =
-					{
-						new TextBlock
-						{
-							// "current slide", not "every slide": see EraseInkOnCurrentSlide.
-							Text = Loc.T("EraserHint"),
-							FontFamily = new FontFamily("Microsoft YaHei UI"),
-							FontSize = 11,
-							Margin = new Thickness(0, 0, 0, 8)
-						},
-						_eraserSlider
-					}
-				}
+				Child = _eraserSlider
 			};
 
 			this.HookEraserSliderDrag();
@@ -323,6 +317,10 @@ namespace SimplePPSX
 				// two rows, and the toolbar itself changes width per resolution tier.
 				Width = SwatchPitch * ColorColumns + 12,
 				HorizontalAlignment = HorizontalAlignment.Center,
+				// Pinned to the bottom of its host, like the eraser panel: the upward
+				// extension reveals it by raising the host's clip window over a panel
+				// that never moves.
+				VerticalAlignment = VerticalAlignment.Bottom,
 				// Hidden until the pen button asks for it.
 				Visibility = Visibility.Collapsed,
 				Child = board
@@ -502,9 +500,9 @@ namespace SimplePPSX
 			}
 
 			TimeSpan glide = TimeSpan.FromMilliseconds(200);
-			CubicEase ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-			transform.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(x, glide) { EasingFunction = ease });
-			transform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(y, glide) { EasingFunction = ease });
+			// Linear: constant rate, like every other animation in the overlay.
+			transform.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(x, glide));
+			transform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(y, glide));
 		}
 
 		private void ColorSwatch_Click(object sender, RoutedEventArgs e)
@@ -673,25 +671,15 @@ namespace SimplePPSX
 			}
 			else
 			{
-				// Quadratic EaseInOut: the plate speeds up leaving and settles
-				// into its button, the same non-linear ride the colour makes.
-				System.Windows.Media.Animation.QuadraticEase ease =
-					new System.Windows.Media.Animation.QuadraticEase
-					{
-						EasingMode = EasingMode.EaseInOut
-					};
+				// Linear, on the user's ruling: every animation in the overlay runs
+				// at a constant rate, so the plate glides at one speed and the
+				// colour rides the same clock. No easing curve.
 				transform.BeginAnimation(
 					TranslateTransform.XProperty,
-					new System.Windows.Media.Animation.DoubleAnimation(x, ToolPlateTravel)
-					{
-						EasingFunction = ease
-					});
+					new System.Windows.Media.Animation.DoubleAnimation(x, ToolPlateTravel));
 				_toolPlateBrush.BeginAnimation(
 					System.Windows.Media.SolidColorBrush.ColorProperty,
-					new System.Windows.Media.Animation.ColorAnimation(colour, ToolPlateTravel)
-					{
-						EasingFunction = ease
-					});
+					new System.Windows.Media.Animation.ColorAnimation(colour, ToolPlateTravel));
 			}
 
 			// The glyph has to read on whatever plate is under it: toolbar ink
@@ -923,11 +911,34 @@ namespace SimplePPSX
 		private Color? _lastPushedPenColor;
 
 		/// <summary>
+		/// The colour a show STARTS with. Red, like PowerPoint's own first pen - and
+		/// unlike <see cref="_penColor"/> it never changes, which is the point: every
+		/// presentation resets the ink back to this instead of remembering what the
+		/// previous show ended on (the user's ruling).
+		/// </summary>
+		private static readonly Color DefaultPenColor = Colors.Red;
+
+		/// <summary>
+		/// Until this instant, colour read-backs from PowerPoint are ignored. Set at
+		/// every show start, right next to the reset: the reset itself is one COM
+		/// write, and if that write is still in flight (or was dropped, the show
+		/// opening is a busy moment), the 300ms poll would read PowerPoint's LEFTOVER
+		/// colour from the last show and quietly adopt it - undoing the reset before
+		/// the user has touched anything. Two seconds is plenty for the write to
+		/// settle; after that the read-back rules again, so a colour picked in
+		/// PowerPoint's own menu still reaches us.
+		/// </summary>
+		private DateTime _penColorResetUntilUtc;
+
+		/// <summary>
 		/// The ink colour the pen carries, red like PowerPoint's own first pen.
 		/// The switch plate re-hues to this whenever the pen is the active tool,
 		/// which is what replaces the old colour indicator: see PlateColourForTool.
+		/// Reset to <see cref="DefaultPenColor"/> at every show start - see
+		/// InitializeBottomArea - so a colour chosen in one show is forgotten by
+		/// the next.
 		/// </summary>
-		private Color _penColor = Colors.Red;
+		private Color _penColor = DefaultPenColor;
 
 		private void CloseToolMenus()
 		{
@@ -992,14 +1003,19 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
-		/// Shows a panel with the toolbar's rise animation.
+		/// Shows a panel by extending it UPWARD out of the toolbar it stands on.
 		///
-		/// ToolbarAnimation.FloatUp already is "make it visible, then bring it up into
-		/// place" over 0.5s on an ease-out curve, so both panels get it by being passed
-		/// in rather than each having its own animation. The rise starts below the
-		/// bottom edge of the window and does not fade, so what the eye follows is the
-		/// panel coming up from behind the bar it belongs to - a panel popping into its
-		/// slot is not something this path can produce any more.
+		/// Each panel lives inside a host Grid directly above the centre toolbar,
+		/// bottom-aligned at its full size, with the host clipping to its own box.
+		/// Opening the panel grows the host's height from zero (ToolbarAnimation
+		/// .ExtendUp, linear over 0.3s), so the clip window opens upward and the
+		/// panel reads as unfolding out of the bar - the bottom edge never moves,
+		/// which is what makes it one container with the toolbar rather than a
+		/// separate box that arrives from somewhere.
+		///
+		/// The old open was FloatUp on the panel itself - a rise from below the
+		/// bottom edge of the WINDOW - which belonged to the days when the panels
+		/// were loose boxes stacked over the bar instead of one container with it.
 		/// </summary>
 		private void ShowPanel(FrameworkElement panel)
 		{
@@ -1011,13 +1027,38 @@ namespace SimplePPSX
 			this.CancelPendingHide(panel);
 			this.CancelPendingArrive(panel);
 
-			// Nothing is written before FloatUp: it makes the panel Visible, puts it at
-			// full opacity and moves it below the bottom edge in the same call, so no
-			// frame can catch it standing in its slot. Setting Opacity = 0 first (which
-			// is what this used to do, to cover a flash the old fade-in could not) is
-			// now the wrong direction: without a fade, a base of zero is a panel that
-			// never appears.
-			ToolbarAnimation.FloatUp(panel);
+			panel.Visibility = Visibility.Visible;
+			panel.Opacity = 1.0;
+
+			// The extension runs on the HOST's height; the panel just sits at the
+			// bottom of it, full size, waiting for the clip window to reveal it.
+			FrameworkElement host = panel.Parent as FrameworkElement;
+			if (host != null)
+			{
+				// How tall the panel really is: measured now, against the width the
+				// host gives it. Both panels are small fixed layouts (a hint row
+				// plus a slider, a grid of swatches), so a measure pass here is
+				// nothing - and the answer is exact, unlike guessing from content.
+				double target = 0.0;
+				double hostWidth = host.ActualWidth;
+				panel.Measure(new Size(double.IsNaN(hostWidth) || hostWidth <= 0.0 ? double.PositiveInfinity : hostWidth, double.PositiveInfinity));
+				target = panel.DesiredSize.Height;
+				if (double.IsNaN(target) || target <= 0.0)
+				{
+					target = panel.ActualHeight;
+				}
+				if (double.IsNaN(target) || target <= 0.0)
+				{
+					// Nothing measurable: fall back to showing it at once rather
+					// than animating an empty box.
+					host.BeginAnimation(FrameworkElement.HeightProperty, null);
+					host.Height = double.NaN;
+				}
+				else
+				{
+					ToolbarAnimation.ExtendUp(host, target);
+				}
+			}
 
 			// Insurance for the resting opacity, on a timer - see StartArriveTimer.
 			this.StartArriveTimer(panel);
@@ -1108,10 +1149,16 @@ namespace SimplePPSX
 
 			// Everything the sink animation may have left behind is reset, and Opacity
 			// matters most: a panel left at zero opacity is invisible but still Visible,
-			// which leaves a hole in the toolbar. The next FloatUp would write the value
+			// which leaves a hole in the toolbar. The next open would write the value
 			// back, but the collapse must not depend on there being a next open.
 			panel.Visibility = Visibility.Collapsed;
 			panel.Opacity = 1.0;
+
+			// The host's height clock goes too, and the height itself back to auto:
+			// a retraction interrupted here would otherwise leave the host frozen at
+			// a partial height, and the next open would extend from that instead of
+			// from zero.
+			this.ResetPanelHostHeight(panel);
 
 			TranslateTransform transform = panel.RenderTransform as TranslateTransform;
 			if (transform != null)
@@ -1121,14 +1168,29 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
-		/// Sinks a panel out and then collapses it.
+		/// Cancels a panel host's height animation and puts the height back to auto.
+		/// With the panel collapsed an auto height is zero, so the closed container
+		/// measures only its toolbar again.
+		/// </summary>
+		private void ResetPanelHostHeight(FrameworkElement panel)
+		{
+			FrameworkElement host = panel == null ? null : panel.Parent as FrameworkElement;
+			if (host == null)
+			{
+				return;
+			}
+			host.BeginAnimation(FrameworkElement.HeightProperty, null);
+			host.Height = double.NaN;
+		}
+
+		/// <summary>
+		/// Retracts a panel's host downward and then collapses the panel.
 		///
 		/// The collapse is done by a timer rather than by the animation's own Completed
 		/// event, and that is the fix for "it slides down but does not hide": WPF does not
 		/// raise Completed when a later animation on the same property replaces this one.
 		/// A timer cannot be cancelled that way, so the hide always happens. The
-		/// animation is now purely the visual part, which is why no completion callback
-		/// is passed to FloatDown.
+		/// retraction is purely the visual part.
 		///
 		/// One timer PER PANEL. A single shared timer silently dropped one of them:
 		/// whichever panel was hidden second took the slot, so the first was never
@@ -1160,8 +1222,12 @@ namespace SimplePPSX
 					watched.Visibility = Visibility.Collapsed;
 					watched.Opacity = 1.0;
 
-					// FloatDown leaves the render transform offset behind, and leaving it
-					// there means the next FloatUp starts from a stale place.
+					// The height clock and the height itself go with it, so the
+					// next open extends from a clean zero.
+					this.ResetPanelHostHeight(watched);
+
+					// A retraction leaves no render transform behind any more, but
+					// a stale one from an older path must not survive either.
 					TranslateTransform transform = watched.RenderTransform as TranslateTransform;
 					if (transform != null)
 					{
@@ -1172,7 +1238,11 @@ namespace SimplePPSX
 			}
 
 			timer.Stop();
-			ToolbarAnimation.FloatDown(panel, null);
+			FrameworkElement host = panel.Parent as FrameworkElement;
+			if (host != null)
+			{
+				ToolbarAnimation.RetractDown(host, null);
+			}
 			timer.Start();
 
 		}
@@ -1332,12 +1402,15 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
-		/// Shows the centred black tick while the eraser slider is at its end.
+		/// Shows the black tick ON THE HANDLE while the eraser slider is at its end.
 		///
 		/// Driven from code because "reached the end" is a comparison and a Style
-		/// trigger can only match an exact value. The element is found through
-		/// Template.FindName, which returns nothing until the template has been
-		/// applied, so this is a no-op until the panel has been shown once.
+		/// trigger can only match an exact value. The tick lives inside the Thumb's
+		/// own template (so it rides the handle), and the Thumb hangs off the Track,
+		/// which hangs off the slider's template: PART_Track first, then Track.Thumb,
+		/// then Template.FindName on the thumb. Each lookup returns nothing until the
+		/// template in question has been applied, so this is a no-op until the panel
+		/// has been shown once.
 		/// </summary>
 		private void UpdateEraserDoneTick()
 		{
@@ -1346,7 +1419,11 @@ namespace SimplePPSX
 				return;
 			}
 
-			System.Windows.Shapes.Path tick = _eraserSlider.Template?.FindName("EraserDoneTick", _eraserSlider)
+			System.Windows.Controls.Primitives.Track track =
+				_eraserSlider.Template?.FindName("PART_Track", _eraserSlider)
+					as System.Windows.Controls.Primitives.Track;
+			System.Windows.Controls.Primitives.Thumb thumb = track?.Thumb;
+			System.Windows.Shapes.Path tick = thumb?.Template?.FindName("EraserDoneTick", thumb)
 				as System.Windows.Shapes.Path;
 			if (tick == null)
 			{
@@ -1477,6 +1554,21 @@ namespace SimplePPSX
 			{
 				this.EraserToggleButton.IsChecked = false;
 			}
+
+			// The ink colour is NOT remembered across shows: every presentation
+			// starts back on the default, whatever the last one ended on. The
+			// memory is wiped here (both the colour and the "already written"
+			// marker, so the next pen activation really writes it), the tick
+			// moves back onto the default tile, and the default is PUSHED into
+			// PowerPoint right away - PowerPoint carries its own leftover colour
+			// from the previous show, and without the push the first pen stroke
+			// would use it no matter what this panel believed.
+			_penColor = DefaultPenColor;
+			_lastPushedPenColor = null;
+			_penColorResetUntilUtc = DateTime.UtcNow.AddSeconds(2.0);
+			this.MarkSelectedSwatch();
+			this.PushCurrentPenColor();
+
 			// Park the switch plate on the pointer without any glide: the bar is
 			// rising for a new show, and a plate caught mid-travel reads as a
 			// leftover from the last one.
@@ -1939,7 +2031,12 @@ namespace SimplePPSX
 				// the stale one. Mirror now: read the colour, take it as the truth,
 				// repaint the tick and the plate, and write NOTHING to COM - the
 				// colour-only COM write is only for changes made on this side.
-				if (tool == ToolKind.Pen)
+				//
+				// Not during the show-start grace, though: that read would be
+				// PowerPoint's leftover colour from the LAST show, arriving before
+				// the reset's own write has settled, and adopting it would undo
+				// the reset before the user touched anything.
+				if (tool == ToolKind.Pen && DateTime.UtcNow >= _penColorResetUntilUtc)
 				{
 					PptOperator.Instance.UpdatePointerColor();
 					Color reportedColor = PptOperator.Instance.PointerColor;
@@ -1964,7 +2061,13 @@ namespace SimplePPSX
 			// PowerPoint is holding right now - it may carry a choice made in the
 			// slideshow's own menu while another tool was active. Read it first;
 			// the push below then writes back only what was actually ours.
-			if (tool == ToolKind.Pen)
+			//
+			// Except inside the show-start grace window: a switch to the pen in
+			// the first seconds of a show reads PowerPoint's leftover colour from
+			// the previous show, and adopting it would resurrect exactly the
+			// memory the reset exists to forget. The push below then writes the
+			// default instead - which is the whole point.
+			if (tool == ToolKind.Pen && DateTime.UtcNow >= _penColorResetUntilUtc)
 			{
 				PptOperator.Instance.UpdatePointerColor();
 				Color reportedOnSwitch = PptOperator.Instance.PointerColor;

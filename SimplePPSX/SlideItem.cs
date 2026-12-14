@@ -13,6 +13,15 @@ namespace SimplePPSX
 	public class SlideItem : UserControl
 	{
 		/// <summary>
+		/// True once this entry's file is waiting in (or has passed through)
+		/// MainWindow's background decode queue. A plain field rather than a
+		/// DependencyProperty on purpose: nothing binds to it, it is only there so
+		/// a late batch from the export thread cannot queue a second decode for a
+		/// picture that is already on its way.
+		/// </summary>
+		public bool DecodeQueued;
+
+		/// <summary>
 		/// The thumbnail itself. The type is ImageSource rather than BitmapImage so it can
 		/// also carry a WriteableBitmap, not just a decoded file - only the wider type
 		/// serves both.

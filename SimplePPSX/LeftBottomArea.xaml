@@ -8,9 +8,10 @@
 	xmlns:ei="http://schemas.microsoft.com/xaml/behaviors"
 	Width="176"
 	Height="56">
-	<!-- Left toolbar, horizontal variant (used by Office 2016 and newer): previous / page number / next.
-     It shares Style.ToolbarButton and the very same backdrop brush with the vertical variant.
-     Why FontIcon rather than SymbolIcon: see the note in LeftArea.xaml.
+	<!-- Left toolbar: previous / page number / next, along the bottom edge.
+     It shares Style.ToolbarButton and the very same backdrop brush with the
+     right-hand bar. The old vertical variant (LeftArea, Office before 2016)
+     was removed; this is the only left toolbar now.
 
      WHY THE ADAPTIVE STATES DO NOT RESIZE RootGrid
      ==============================================
@@ -18,7 +19,7 @@
 
          <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RootGrid"
                                          Storyboard.TargetProperty="(FrameworkElement.Width)">
-             <EasingDoubleKeyFrame KeyTime="0" Value="92" />
+             <LinearDoubleKeyFrame KeyTime="0" Value="92" />
 
      have had those removed; the FontSize tiers are kept.
 
@@ -38,7 +39,7 @@
          topmost hit, so the rightmost button swallowed the clicks aimed at the
          other two (the "cannot click it at all" complaint).
 
-     The vertical variant (LeftArea) never had these resizes and always worked, so
+     The vertical variant never had these resizes and always worked, so
      the two horizontal toolbars now match it: the fixed 176x56 above sizes the
      control, RootGrid fills it, and the tiers only scale the glyphs.
 
@@ -54,13 +55,13 @@
 				<VisualState x:Name="Adaptive0">
 					<Storyboard>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="PreviousIcon" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="14" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="14" />
 						</DoubleAnimationUsingKeyFrames>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="NextIcon" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="14" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="14" />
 						</DoubleAnimationUsingKeyFrames>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="LeftSlideIndexTextBlock" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="7" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="7" />
 						</DoubleAnimationUsingKeyFrames>
 					</Storyboard>
 				</VisualState>
@@ -68,13 +69,13 @@
 				<VisualState x:Name="Adaptive3800">
 					<Storyboard>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="PreviousIcon" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="36" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="36" />
 						</DoubleAnimationUsingKeyFrames>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="NextIcon" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="36" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="36" />
 						</DoubleAnimationUsingKeyFrames>
 						<DoubleAnimationUsingKeyFrames Storyboard.TargetName="LeftSlideIndexTextBlock" Storyboard.TargetProperty="FontSize">
-							<EasingDoubleKeyFrame KeyTime="0" Value="17" />
+							<LinearDoubleKeyFrame KeyTime="0" Value="17" />
 						</DoubleAnimationUsingKeyFrames>
 					</Storyboard>
 				</VisualState>

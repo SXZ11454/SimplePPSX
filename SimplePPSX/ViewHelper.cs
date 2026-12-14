@@ -8,13 +8,6 @@ namespace SimplePPSX
 		// Token: 0x17000025 RID: 37
 		// (get) Token: 0x060000F8 RID: 248 RVA: 0x0000494E File Offset: 0x00002B4E
 		// (set) Token: 0x060000F9 RID: 249 RVA: 0x00004955 File Offset: 0x00002B55
-		public static LeftArea LeftArea { get; private set; }
-
-		// Token: 0x17000026 RID: 38
-		// (get) Token: 0x060000FA RID: 250 RVA: 0x0000495D File Offset: 0x00002B5D
-		// (set) Token: 0x060000FB RID: 251 RVA: 0x00004964 File Offset: 0x00002B64
-		public static RightArea RightArea { get; private set; }
-
 		// Token: 0x17000027 RID: 39
 		// (get) Token: 0x060000FC RID: 252 RVA: 0x0000496C File Offset: 0x00002B6C
 		// (set) Token: 0x060000FD RID: 253 RVA: 0x00004973 File Offset: 0x00002B73
@@ -167,6 +160,23 @@ namespace SimplePPSX
 			}
 		}
 
+		/// <summary>
+		/// How far an opening panel may extend upward, in percent of the room above
+		/// its toolbar (default 50). Consumer: MainWindow's thumbnail open path,
+		/// which re-reads it on every open so a change lands on the next one.
+		/// </summary>
+		public static int PanelExpandPercent
+		{
+			get
+			{
+				return ConfigHelper.PanelExpandPercent;
+			}
+			set
+			{
+				ConfigHelper.PanelExpandPercent = value;
+			}
+		}
+
 		/// <summary>The interface language: "system" / "zh" / "en". Consumed by
 		/// <see cref="Loc.ApplyLanguage"/> at start-up; written by the settings
 		/// page's language combo.</summary>
@@ -294,8 +304,6 @@ namespace SimplePPSX
 			{
 				return;
 			}
-			ViewHelper.LeftArea = new LeftArea();
-			ViewHelper.RightArea = new RightArea();
 			ViewHelper.LeftBottomArea = new LeftBottomArea();
 			ViewHelper.RightBottomArea = new RightBottomArea();
 			ViewHelper.BottomArea = new BottomArea();

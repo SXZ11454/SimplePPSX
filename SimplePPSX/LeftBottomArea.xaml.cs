@@ -5,9 +5,10 @@ using System.Windows.Controls;
 namespace SimplePPSX
 {
 	/// <summary>
-	/// Left toolbar, horizontal variant (Office 2016 and newer): previous / page
-	/// number / next. Same structure as <see cref="LeftArea"/>, just laid out
-	/// sideways. Show and hide are MainWindow's job (ToolbarAnimation).
+	/// Left toolbar: previous / page number / next, laid out along the bottom edge.
+	/// The old vertical variant (Office versions before 2016) is gone - every
+	/// version gets this horizontal bar now. Show and hide are MainWindow's job
+	/// (ToolbarAnimation).
 	/// </summary>
 	public partial class LeftBottomArea : UserControl
 	{

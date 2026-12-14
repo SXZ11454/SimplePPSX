@@ -21,8 +21,8 @@ namespace SimplePPSX
 	///   - MainWindow.xaml only declares the z-order and the empty hosting Grids,
 	///   - the three toolbars are pinned to the bottom edge, left / center / right
 	///     (ApplyToolbarPlacements),
-	///   - the rise / sink comes from <see cref="ToolbarAnimation"/> (0.5s,
-	///     non-linear),
+	///   - the rise / sink comes from <see cref="ToolbarAnimation"/> (0.5s, all
+	///     linear),
 	///   - the backdrop colours come from ToolbarBackgroundBrush, which is the very
 	///     brush the opacity setting drives.
 	/// </summary>
@@ -175,9 +175,8 @@ namespace SimplePPSX
 			// actually been measured.
 			FrameworkElement[] toolbarHosts =
 			{
-				this.LeftToolbarHost,
 				this.LeftBottomToolbarHost,
-				this.RightToolbarHost,
+				this.CenterToolbarHost,
 				this.RightBottomToolbarHost
 			};
 			foreach (FrameworkElement host in toolbarHosts)
@@ -261,14 +260,13 @@ namespace SimplePPSX
 				this.HideThumbnailPanel(rightPanel);
 			};
 
-			// Office 2016 and newer get the horizontal toolbars, older versions the
-			// vertical ones. Either way the row sits along the bottom edge
+			// The horizontal side toolbars serve every Office version now; the old
+			// vertical variant was removed. The row sits along the bottom edge
 			// (ApplyToolbarPlacements lays out left / center / right).
 			//
 			// The attachment itself lives in EnsureToolbarsAttached, not here: with the
 			// preload switch on, this window loads at start-up, when the presentation
-			// app is not attached yet and IsOffice2016OrLater is therefore still false.
-			// Building the wrong variant here and never rebuilding it is exactly what
+			// app is not attached yet. Attaching then and never rebuilding is what
 			// that would cost, so the toolbars are only attached once the version is
 			// known (or at show-begin, which is where this always used to run).
 			if (PptVersionManager.SoftWareType != null)
@@ -307,7 +305,7 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
-		/// Puts the five toolbar hosts' children in place. Idempotent, because the
+		/// Puts the three toolbar hosts' children in place. Idempotent, because the
 		/// window can load before the presentation app is attached (see
 		/// MainWindow_Loaded) and show-begin must not add a second copy.
 		/// </summary>
@@ -319,16 +317,8 @@ namespace SimplePPSX
 			}
 			this._toolbarsAttached = true;
 
-			if (PptVersionManager.IsOffice2016OrLater)
-			{
-				this.LeftBottomToolbarHost.Children.Add(ViewHelper.LeftBottomArea);
-				this.RightBottomToolbarHost.Children.Add(ViewHelper.RightBottomArea);
-			}
-			else
-			{
-				this.LeftToolbarHost.Children.Add(ViewHelper.LeftArea);
-				this.RightToolbarHost.Children.Add(ViewHelper.RightArea);
-			}
+			this.LeftBottomToolbarHost.Children.Add(ViewHelper.LeftBottomArea);
+			this.RightBottomToolbarHost.Children.Add(ViewHelper.RightBottomArea);
 			this.CenterToolbarHost.Children.Add(ViewHelper.BottomArea);
 		}
 
@@ -372,17 +362,13 @@ namespace SimplePPSX
 			// from the last presentation - a fold's sink, a rise still in flight - is a
 			// TRANSFORM, and it cannot show anything while the opacity reads zero;
 			// FloatUp cancels it when the rise actually starts.
-			this.LeftToolbarHost.BeginAnimation(UIElement.OpacityProperty, null);
 			this.LeftBottomToolbarHost.BeginAnimation(UIElement.OpacityProperty, null);
 			this.CenterToolbarHost.BeginAnimation(UIElement.OpacityProperty, null);
-			this.RightToolbarHost.BeginAnimation(UIElement.OpacityProperty, null);
 			this.RightBottomToolbarHost.BeginAnimation(UIElement.OpacityProperty, null);
 
 			this.SetToolbarsOpacity(prepared ? 0.0 : 1.0);
-			this.LeftToolbarHost.Visibility = Visibility.Visible;
 			this.LeftBottomToolbarHost.Visibility = Visibility.Visible;
 			this.CenterToolbarHost.Visibility = Visibility.Visible;
-			this.RightToolbarHost.Visibility = Visibility.Visible;
 			this.RightBottomToolbarHost.Visibility = Visibility.Visible;
 		}
 
@@ -468,14 +454,12 @@ namespace SimplePPSX
 			}
 		}
 
-		/// <summary>The five hosts rise together. The thumbnail panels play their own.</summary>
+		/// <summary>The three hosts rise together. The panels play their own.</summary>
 		private void RaiseToolbars()
 		{
 			this.SetEntryHostsPrepared(false);
-			ToolbarAnimation.FloatUp(this.LeftToolbarHost);
 			ToolbarAnimation.FloatUp(this.LeftBottomToolbarHost);
 			ToolbarAnimation.FloatUp(this.CenterToolbarHost);
-			ToolbarAnimation.FloatUp(this.RightToolbarHost);
 			ToolbarAnimation.FloatUp(this.RightBottomToolbarHost);
 
 			// Counting from here rather than from show-begin: the rise is the thing that
@@ -580,8 +564,9 @@ namespace SimplePPSX
 		/// Clicking anywhere in the toolbars other than the menu's own button closes
 		/// an open tool menu and returns to the tool that is active.
 		///
-		/// Hooked on the four side-toolbar hosts plus the centre one, in the tunnel
-		/// (Preview) phase, so it sees the press before anything marks it handled.
+		/// Hooked on the two side-toolbar hosts, the centre one and the tool panel
+		/// stack, in the bubble phase, so it sees the press after anything below has
+		/// had its say.
 		///
 		/// A press that STARTED on one of the three tool buttons is ignored, and that
 		/// check is not an optimisation - it is the whole correctness of this handler.
@@ -600,10 +585,8 @@ namespace SimplePPSX
 		{
 			FrameworkElement[] hosts =
 			{
-				this.LeftToolbarHost,
 				this.LeftBottomToolbarHost,
 				this.CenterToolbarHost,
-				this.RightToolbarHost,
 				this.RightBottomToolbarHost,
 				this.ToolPanelStack
 			};
@@ -644,15 +627,15 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
-		/// Lays the five hosting Grids out along the bottom of the presentation area:
-		/// left, centre and right in a row, all on the same baseline.
+		/// Lays the three merged toolbar containers out along the bottom of the
+		/// presentation area: left, centre and right, all on the same baseline.
 		///
 		/// This used to read five ToolbarPlacement entries from the settings, but the
 		/// position controls were removed - the toolbars always sit at the bottom now,
-		/// so this is the single place that says so. The two thumbnail panel hosts are
-		/// placed here too: stretched over the row above the toolbars, hugging the left
-		/// and right edges, and as wide as the side toolbar each one stands on, since
-		/// they are stacked panels rather than part of the toolbar row.
+		/// so this is the single place that says so. Each container is one box holding
+		/// a toolbar and the panels that grow out of it (the thumbnail panel on the
+		/// two sides, the eraser / colour panels in the centre), so the containers get
+		/// the edge inset and the toolbars inside them fill their container.
 		///
 		/// The edge inset is now always zero, so nothing is scaled with the resolution
 		/// any more; see GetEdgeInsetForWidth.
@@ -661,30 +644,21 @@ namespace SimplePPSX
 		{
 			double inset = this.GetEdgeInset();
 
-			// the three toolbars: one row, hugging the bottom edge
-			MainWindow.PinToBottom(this.LeftToolbarHost, HorizontalAlignment.Left, inset);
-			MainWindow.PinToBottom(this.LeftBottomToolbarHost, HorizontalAlignment.Left, inset);
-			MainWindow.PinToBottom(this.CenterToolbarHost, HorizontalAlignment.Center, inset);
-			MainWindow.PinToBottom(this.RightToolbarHost, HorizontalAlignment.Right, inset);
-			MainWindow.PinToBottom(this.RightBottomToolbarHost, HorizontalAlignment.Right, inset);
+			// the three containers: one row, hugging the bottom edge. The toolbars
+			// inside them fill the container's width; the panels keep their own
+			// alignment inside the same box.
+			this.LeftPanelHost.Margin = new Thickness(inset, 0, 0, 0);
+			this.RightPanelHost.Margin = new Thickness(0, 0, inset, 0);
 
-			// the thumbnail panels: standing on top of the toolbar row at the left and
-			// right edges, growing upward into row 0.
-			//
-			// They are stretched over that row rather than centred in it, and the
-			// panel inside is bottom-aligned and capped to this height - so the bottom
-			// edge of a panel is always the top edge of the side toolbar, however many
-			// slides there are. They used to sit at mid height instead, which left a
-			// screen-wide gap under every open panel and meant a long deck was capped
-			// at a fixed 470px no matter how much room there was.
-			this.LeftThumbnailHost.HorizontalAlignment = HorizontalAlignment.Left;
-			this.LeftThumbnailHost.VerticalAlignment = VerticalAlignment.Stretch;
-			this.LeftThumbnailHost.Margin = new Thickness(inset, 0, 0, 0);
-			this.RightThumbnailHost.HorizontalAlignment = HorizontalAlignment.Right;
-			this.RightThumbnailHost.VerticalAlignment = VerticalAlignment.Stretch;
-			this.RightThumbnailHost.Margin = new Thickness(0, 0, inset, 0);
+			// The thumbnail panel hosts stand directly on top of their toolbar inside
+			// the container, growing upward into the space above it. They used to be
+			// stretched over the whole of row 0 instead, which left a screen-wide gap
+			// under every open panel and meant a long deck was capped at a fixed 470px
+			// no matter how much room there was.
+			this.LeftThumbnailHost.HorizontalAlignment = HorizontalAlignment.Stretch;
+			this.RightThumbnailHost.HorizontalAlignment = HorizontalAlignment.Stretch;
 
-			// ...and exactly as wide as that side toolbar.
+			// ...and exactly as wide as the side toolbar they stand on.
 			//
 			// Measured, not written down. The toolbar is sized by its own content,
 			// which changes with the resolution tier (icon size, font size, number of
@@ -694,25 +668,16 @@ namespace SimplePPSX
 			// edge, which is how the selection ring ended up drawn on three sides
 			// instead of four.
 			//
-			// Office 2016 and newer use the horizontal side toolbars and older versions
-			// the vertical ones. The pair that is not in use is an empty Collapsed Grid
-			// and measures 0, so all four are tried in turn and NaN - which means Auto
-			// - is the answer when none of them has been laid out yet. The left and
-			// right toolbars are mirror images of each other, so one measurement is
-			// good for both panels.
-			double panelWidth = MainWindow.ToolbarWidth(
-				this.LeftBottomToolbarHost,
-				this.LeftToolbarHost,
-				this.RightBottomToolbarHost,
-				this.RightToolbarHost);
+			// The left and right toolbars are mirror images of each other, so one
+			// measurement is good for both panels.
+			double panelWidth = MainWindow.ToolbarWidth(this.LeftBottomToolbarHost, this.RightBottomToolbarHost);
 
 			// ...but never narrower than a legible entry needs.
 			//
-			// The vertical side toolbars of Office 2013 and older are 56px wide, less
-			// than the 90px floor on an entry. Matching one exactly would put an entry
-			// wider than the panel into it and have the ScrollViewer cut the entry - and
-			// the selection ring with it - in half. Every toolbar from Office 2016 on is
-			// 176px or more, so this floor never applies there.
+			// The floor is well under the width of any of the horizontal side
+			// toolbars, so it never applies today; it guards the arithmetic against a
+			// toolbar that has not been measured yet reporting something absurd. Every
+			// toolbar is 176px or more, against a 90px floor on an entry.
 			//
 			// The room an entry needs is what one entry costs plus the list's own
 			// padding, the scrollbar, and the pixel left against rounding - see
@@ -727,6 +692,15 @@ namespace SimplePPSX
 			MainWindow.SetHostWidth(this.LeftThumbnailHost, panelWidth);
 			MainWindow.SetHostWidth(this.RightThumbnailHost, panelWidth);
 			Log.WriteDebug("Thumbnail hosts: width=" + panelWidth);
+
+			// An open thumbnail panel's height cap follows the tier's toolbar height
+			// and the window height, both of which this call is the answer to.
+			if (this.IsAnyThumbnailPanelHostOpen())
+			{
+				double cap = this.ThumbnailPanelCapHeight();
+				MainWindow.SetHostHeight(this.LeftThumbnailHost, cap);
+				MainWindow.SetHostHeight(this.RightThumbnailHost, cap);
+			}
 
 			// The entry size is NOT settled here. It comes from what the panel's own
 			// ScrollViewer leaves over, which is known only once the panel has been laid
@@ -777,6 +751,63 @@ namespace SimplePPSX
 			host.Margin = new Thickness(0, 0, 0, inset);
 		}
 
+		/// <summary>
+		/// Writes a host height only when it really changed, for the same reason
+		/// SetHostWidth does: this runs from size-driven paths, and assigning the
+		/// same number still invalidates the measure pass.
+		/// </summary>
+		private static void SetHostHeight(FrameworkElement host, double height)
+		{
+			if (double.IsNaN(height) || height <= 0.0)
+			{
+				return;
+			}
+
+			double current = host.Height;
+			if (double.IsNaN(current) || Math.Abs(current - height) > 0.5)
+			{
+				host.Height = height;
+			}
+		}
+
+		/// <summary>
+		/// How tall an OPEN thumbnail panel's host may get: the panel extends upward
+		/// into the space above its toolbar, but only to
+		/// <see cref="ViewHelper.PanelExpandPercent"/> of that space. 50 - the
+		/// default - means the panel unfolds to half the room it has; the settings
+		/// page carries the number, and every open re-reads it, so a change lands on
+		/// the next open without a restart.
+		///
+		/// A floor keeps a nonsense setting from flattening the panel outright, and
+		/// the room is measured rather than assumed: the window height minus the
+		/// toolbar the panel stands on (the container is one box of exactly those
+		/// two parts).
+		/// </summary>
+		private double ThumbnailPanelCapHeight()
+		{
+			double toolbarHeight = this.LeftBottomToolbarHost.ActualHeight;
+			if (double.IsNaN(toolbarHeight) || toolbarHeight <= 0.0)
+			{
+				toolbarHeight = this.RightBottomToolbarHost.ActualHeight;
+			}
+			if (double.IsNaN(toolbarHeight) || toolbarHeight <= 0.0)
+			{
+				// The tier storyboards settle the strip at 38 / 54 / 90; the middle
+				// tier is the answer until one of them has been measured.
+				toolbarHeight = 54.0;
+			}
+
+			double available = base.ActualHeight - toolbarHeight;
+			if (double.IsNaN(available) || available <= 0.0)
+			{
+				available = 600.0;
+			}
+
+			int percent = ViewHelper.PanelExpandPercent;
+			double cap = available * Math.Max(5, Math.Min(100, percent)) / 100.0;
+			return Math.Max(120.0, cap);
+		}
+
 		/// <summary>Edge inset, scaled with the resolution.</summary>
 		public static double GetEdgeInsetForWidth(double width)
 		{
@@ -803,10 +834,8 @@ namespace SimplePPSX
 		/// <summary>All three toolbars float up (used when a full-screen panel closes).</summary>
 		public void ShowAllPanels()
 		{
-			ToolbarAnimation.FloatUp(this.LeftToolbarHost);
 			ToolbarAnimation.FloatUp(this.LeftBottomToolbarHost);
 			ToolbarAnimation.FloatUp(this.CenterToolbarHost);
-			ToolbarAnimation.FloatUp(this.RightToolbarHost);
 			ToolbarAnimation.FloatUp(this.RightBottomToolbarHost);
 			// Sides back to full strength; the idle clock decides from here.
 			this.SetSideToolbarsDimmed(false);
@@ -827,7 +856,7 @@ namespace SimplePPSX
 		}
 
 		/// <summary>
-		/// The thumbnail button's handler, shared by all four toolbars.
+		/// The thumbnail button's handler, shared by both side toolbars.
 		///
 		/// All four (left / right, vertical / horizontal) used to carry their own copy
 		/// of this, and every copy began by refusing to do anything:
@@ -877,8 +906,8 @@ namespace SimplePPSX
 
 			// The state to test is the HOST's visibility, not the panel's. The panel
 			// UserControl is never hidden - it stays Visible inside its host for its
-			// whole life - and only the host is ever collapsed, by SlideOut when the
-			// panel closes.
+			// whole life - and only the host is ever collapsed, by the retraction when
+			// the panel closes.
 			// Reading panel.Visibility here meant it was always Visible, so every
 			// press took the "close it" branch, which then found the host already
 			// collapsed and returned: the panel could never be opened at all.
@@ -900,11 +929,16 @@ namespace SimplePPSX
 			this.HideThumbnailPanel(panel == this.LeftThumbnailPanel ? this.RightThumbnailPanel : this.LeftThumbnailPanel);
 			this.UpdateSideToolbarsIdleDimState();
 
-			// Slide in from the side the panel stands on, not up from below: the
-			// panels are tall and at the screen edges, so a rise reads as a separate
-			// box dropping in rather than as the toolbars opening.
-			ToolbarAnimation.SlideIn(host, host == this.LeftThumbnailHost);
+			// The panel EXTENDS upward out of the toolbar it stands on: the host's
+			// height grows from zero with its bottom edge pinned, so the toolbar
+			// never moves and the panel reads as unfolding out of it. The cap - how
+			// much of the room above the toolbar the extension may use - is the
+			// PanelExpandPercent setting, default half. The old open was a sideways
+			// slide with a fade, which belonged to the days when the panel was a
+			// separate box standing at the screen edge.
+			ToolbarAnimation.ExtendUp(host, this.ThumbnailPanelCapHeight());
 			this.SetThumbnailPanelShown(panel, true);
+			this.UpdateHighMaskAfterBeat();
 
 			// Re-apply the showing page's selection every time a panel opens. The
 			// list may have been rebuilt since the last page change - the analysis
@@ -912,10 +946,6 @@ namespace SimplePPSX
 			// this the first panel opened after the rebuild came up with no ring
 			// and no accent number on the current page.
 			this.UpdateSlideListBoxIndex(this._currentPageIndex);
-			SyntacticSugar.CurrentDispatcherBeginInvoke(DispatcherPriority.Background, new Action(delegate
-			{
-				this.HighMaskButton.Visibility = Visibility.Visible;
-			}));
 			WindowsApi.SetForegroundWindow(PptOperator.Instance.SlideShowWindowIntPtr);
 			PptAnalyzer.CurrentShowPosition = this._currentPageIndex;
 
@@ -939,10 +969,41 @@ namespace SimplePPSX
 				return;
 			}
 			this.SetThumbnailPanelShown(panel, false);
-			ToolbarAnimation.SlideOut(host, host == this.LeftThumbnailHost, delegate
+			ToolbarAnimation.RetractDown(host, delegate
 			{
 				host.Visibility = Visibility.Collapsed;
+				// Back to auto height, so the next open starts the extension from a
+				// clean base and the closed container measures only its toolbar.
+				host.Height = double.NaN;
 			});
+			this.UpdateHighMask();
+		}
+
+		/// <summary>
+		/// The full-screen mask exists while a thumbnail panel is open, so the first
+		/// click anywhere else closes the panel instead of reaching PowerPoint. This
+		/// re-decides its visibility from the panels' actual state, and it is called
+		/// from every path that opens or closes one - the toggle, the backing press,
+		/// a page change, the fold. Without it a panel closed by some other route
+		/// left the mask up, and the next click anywhere was swallowed closing
+		/// panels that were already gone.
+		/// </summary>
+		private void UpdateHighMask()
+		{
+			bool anyOpen = this.IsAnyThumbnailPanelHostOpen();
+			this.HighMaskButton.Visibility = anyOpen ? Visibility.Visible : Visibility.Collapsed;
+		}
+
+		/// <summary>
+		/// The open path's mask beat: the mask goes up one Background-priority pass
+		/// after the extension starts, re-decided from the real state. The delay is
+		/// inherited from the days when the open ran an animation whose first frame
+		/// the mask had to keep out of; the re-decide is what keeps a mask armed by
+		/// a fast open-followed-by-close from coming up over closed panels.
+		/// </summary>
+		private void UpdateHighMaskAfterBeat()
+		{
+			SyntacticSugar.CurrentDispatcherBeginInvoke(DispatcherPriority.Background, new Action(this.UpdateHighMask));
 		}
 
 		private void SetThumbnailPanelShown(SlideThumbnailPanel panel, bool shown)
@@ -960,17 +1021,17 @@ namespace SimplePPSX
 		// ================= folding the side toolbars with the centre bar =================
 
 		/// <summary>
-		/// Folds or unfolds the four side toolbars together with the centre bar.
+		/// Folds or unfolds the two side toolbars together with the centre bar.
 		///
 		/// The centre bar keeps a key of its own when it folds (half a bar, press to
 		/// bring everything back); the side toolbars have none. They simply sink,
 		/// because what they hold - the page control and the thumbnail buttons - is
 		/// also in the thumbnail panel, and one key that puts the whole row back is
-		/// easier to find than five.
+		/// easier to find than three.
 		///
 		/// Called by BottomArea, which owns that key. It passes true in the same frame
 		/// as the bar's own sink, and false only once the half bar has finished
-		/// sinking: the full bar rises on that tick and these four rise with it, or the
+		/// sinking: the full bar rises on that tick and these two rise with it, or the
 		/// two ends of the row would arrive ahead of the middle they belong to.
 		/// </summary>
 		internal void SetSideToolbarsFolded(bool folded)
@@ -984,9 +1045,7 @@ namespace SimplePPSX
 
 			FrameworkElement[] sideHosts =
 			{
-				this.LeftToolbarHost,
 				this.LeftBottomToolbarHost,
-				this.RightToolbarHost,
 				this.RightBottomToolbarHost
 			};
 
@@ -1129,11 +1188,14 @@ namespace SimplePPSX
 		{
 			SyntacticSugar.TryCatchAction(delegate
 			{
-				this.HighMaskButton.Visibility = Visibility.Collapsed;
 				this.HideThumbnailPanel(this.LeftThumbnailPanel);
 				this.HideThumbnailPanel(this.RightThumbnailPanel);
 				this.IsLeftSlideManagerViewShowed = false;
 				this.IsRightSlideManagerViewShowed = false;
+				// UpdateHighMask is what collapses the mask: both hide paths above
+				// re-decide it, so a fast open-then-close can never leave it standing
+				// over closed panels.
+				this.UpdateHighMask();
 				WindowsApi.SetForegroundWindow(PptOperator.Instance.SlideShowWindowIntPtr);
 			}, null);
 		}
@@ -1209,7 +1271,7 @@ namespace SimplePPSX
 				|| this.RightThumbnailHost.Visibility == Visibility.Visible;
 		}
 
-		/// <summary>Fades the four side hosts to the dim target or back to full
+		/// <summary>Fades the two side hosts to the dim target or back to full
 		/// strength. State changes only start an animation; repeated calls that
 		/// agree with the state are free.</summary>
 		private void SetSideToolbarsDimmed(bool dimmed)
@@ -1221,7 +1283,7 @@ namespace SimplePPSX
 			// Only dim from full strength. A host mid-rise (the entry animation
 			// still owning its opacity) must not get its clock replaced: dimming
 			// waits a tick - half a second - until the rise is done.
-			if (dimmed && this.LeftToolbarHost.Opacity < 0.9)
+			if (dimmed && this.LeftBottomToolbarHost.Opacity < 0.9)
 			{
 				return;
 			}
@@ -1242,8 +1304,8 @@ namespace SimplePPSX
 
 			UIElement[] hosts =
 			{
-				this.LeftToolbarHost, this.LeftBottomToolbarHost,
-				this.RightToolbarHost, this.RightBottomToolbarHost
+				this.LeftBottomToolbarHost,
+				this.RightBottomToolbarHost
 			};
 			foreach (UIElement host in hosts)
 			{
@@ -1271,15 +1333,13 @@ namespace SimplePPSX
 			}
 		}
 
-		/// <summary>Writes the four side hosts' base opacity. The animations above
+		/// <summary>Writes the two side hosts' base opacity. The animations above
 		/// end with FillBehavior.Stop, so the base value has to become the value
 		/// the animation was holding, or the hosts snap when the clock runs out.
 		/// Called up front: the animation's From reads it anyway.</summary>
 		private void SetSideHostBaseOpacity(double value)
 		{
-			this.LeftToolbarHost.Opacity = value;
 			this.LeftBottomToolbarHost.Opacity = value;
-			this.RightToolbarHost.Opacity = value;
 			this.RightBottomToolbarHost.Opacity = value;
 		}
 
@@ -1524,9 +1584,7 @@ namespace SimplePPSX
 
 			if (!this._isSideToolbarsFolded)
 			{
-				ToolbarAnimation.FloatDown(this.LeftToolbarHost, null);
 				ToolbarAnimation.FloatDown(this.LeftBottomToolbarHost, null);
-				ToolbarAnimation.FloatDown(this.RightToolbarHost, null);
 				ToolbarAnimation.FloatDown(this.RightBottomToolbarHost, null);
 			}
 
@@ -1626,11 +1684,13 @@ namespace SimplePPSX
 
 			host.Visibility = Visibility.Collapsed;
 
-			// Opacity too: a sideways slide-out that the sink interrupted leaves its
-			// own fade clock running over this, and the resting value is what the next
-			// open has to find underneath it.
+			// Back to auto height and full opacity: a retraction the exit interrupted
+			// leaves its own clock and a partial height behind, and the next open has
+			// to extend from a clean base.
 			host.BeginAnimation(UIElement.OpacityProperty, null);
 			host.Opacity = 1.0;
+			host.BeginAnimation(FrameworkElement.HeightProperty, null);
+			host.Height = double.NaN;
 
 			TranslateTransform transform = host.RenderTransform as TranslateTransform;
 			if (transform != null)
@@ -2042,10 +2102,8 @@ namespace SimplePPSX
 		/// <summary>Overall opacity of the three toolbars (1 = fully visible).</summary>
 		private void SetToolbarsOpacity(double value)
 		{
-			this.LeftToolbarHost.Opacity = value;
 			this.LeftBottomToolbarHost.Opacity = value;
 			this.CenterToolbarHost.Opacity = value;
-			this.RightToolbarHost.Opacity = value;
 			this.RightBottomToolbarHost.Opacity = value;
 		}
 
@@ -2060,8 +2118,6 @@ namespace SimplePPSX
 				index += PptOperator.Instance.StartingSlide - 1;
 			}
 			string text = ((PptOperator.Instance.ShowRangeType == PpSlideShowRangeType.ppShowNamedSlideShow) ? string.Format("{0}", index) : string.Format("{0}/{1}", index, PptOperator.Instance.SlidesCount));
-			ViewHelper.LeftArea.LeftSlideIndexTextBlock.Text = text;
-			ViewHelper.RightArea.RightSlideIndexTextBlock.Text = text;
 			ViewHelper.LeftBottomArea.LeftSlideIndexTextBlock.Text = text;
 			ViewHelper.RightBottomArea.RightSlideIndexTextBlock.Text = text;
 		}
@@ -2083,6 +2139,13 @@ namespace SimplePPSX
 				return;
 			}
 			this.CancelSubscribeSelectionChangedEvent();
+
+			// A new generation invalidates every decode that is still in flight:
+			// results landing for a list that no longer exists are dropped at
+			// dispatch time, and the queue is drained so the worker does not keep
+			// decoding for a list nobody is showing.
+			this.InvalidateThumbnailDecodes();
+
 			this.SlideItems = new ObservableCollection<SlideItem>();
 			if (PptOperator.Instance.ShowRangeType == PpSlideShowRangeType.ppShowAll)
 			{
@@ -2122,59 +2185,219 @@ namespace SimplePPSX
 			}
 			for (int i = 0; i < this.SlideItems.Count; i++)
 			{
-				if (files[i] != null && !(this.SlideItems[i].IsPptThumbnail == "True"))
+				SlideItem item = this.SlideItems[i];
+				if (files[i] != null && item.IsPptThumbnail != "True" && !item.DecodeQueued)
 				{
-					this.SlideItems[i].BitmapImage = this.DecodeThumbnailAtDisplaySize(files[i]);
-					this.SlideItems[i].IsPptThumbnail = "True";
+					this.QueueThumbnailDecode(item, files[i]);
 				}
 			}
 		}
 
+		// ================= background thumbnail decoding =================
+
 		/// <summary>
-		/// Decodes a thumbnail from disk at the size the entries actually show it,
-		/// not at the slide's own resolution.
+		/// One pending decode. The entry width is read HERE, on the UI thread, when
+		/// the work is queued - the decode width depends on dependency properties
+		/// (SlideThumbnailWidth / SlideThumbnailNumberColumn) that belong to the
+		/// window, and a worker thread must not read them.
+		/// </summary>
+		private sealed class ThumbnailDecodeWork
+		{
+			public SlideItem Item;
+			public string FilePath;
+			public int DecodeWidth;
+			public int Generation;
+		}
+
+		/// <summary>The decode queue and its lock. One worker drains it.</summary>
+		private readonly object _thumbnailDecodeGate = new object();
+
+		private readonly Queue<ThumbnailDecodeWork> _thumbnailDecodeQueue = new Queue<ThumbnailDecodeWork>();
+
+		/// <summary>True while the worker task is alive.</summary>
+		private bool _thumbnailDecodeRunning;
+
+		/// <summary>
+		/// Bumps the generation and drops everything still queued. Called when the
+		/// list is rebuilt and again when the release timer empties it: a show that
+		/// ended must not leave a worker decoding five hundred pictures nobody
+		/// will ever see.
+		/// </summary>
+		private void InvalidateThumbnailDecodes()
+		{
+			lock (this._thumbnailDecodeGate)
+			{
+				this._thumbnailGeneration++;
+				this._thumbnailDecodeQueue.Clear();
+			}
+		}
+
+		/// <summary>
+		/// Bumped every time the list is rebuilt or released. A decode result whose
+		/// generation no longer matches belongs to a list nobody is showing, and is
+		/// dropped instead of being painted into it.
+		/// </summary>
+		private int _thumbnailGeneration;
+
+		/// <summary>
+		/// Hands one thumbnail to the background decoder.
+		///
+		/// The entry keeps IsPptThumbnail="False" - the ProgressRing placeholder -
+		/// until its picture really lands, so a slow decode reads as "loading"
+		/// rather than as a hole in the list.
+		/// </summary>
+		private void QueueThumbnailDecode(SlideItem item, string filePath)
+		{
+			if (item == null || string.IsNullOrEmpty(filePath) || item.DecodeQueued)
+			{
+				return;
+			}
+			item.DecodeQueued = true;
+
+			// The entry box is the slide thumbnail width minus its number column;
+			// twice that, floored at a size that keeps a one-slide deck from
+			// decoding a two-pixel blur, capped so a very wide tier cannot blow the
+			// budget the cap exists to keep. Read here, on the UI thread - see
+			// ThumbnailDecodeWork. The 480 floor covers the moment before any
+			// measurement has run and the properties still read NaN.
+			double entryWidth = this.SlideThumbnailWidth - this.SlideThumbnailNumberColumn;
+			if (double.IsNaN(entryWidth) || entryWidth <= 0.0)
+			{
+				entryWidth = 240.0;
+			}
+			int decodeWidth = (int)Math.Min(768.0, Math.Ceiling(Math.Max(240.0, 2.0 * entryWidth)));
+
+			lock (this._thumbnailDecodeGate)
+			{
+				this._thumbnailDecodeQueue.Enqueue(new ThumbnailDecodeWork
+				{
+					Item = item,
+					FilePath = filePath,
+					DecodeWidth = decodeWidth,
+					Generation = this._thumbnailGeneration
+				});
+			}
+
+			this.EnsureThumbnailDecodeWorker();
+		}
+
+		/// <summary>Starts the single worker task if it is not already running.</summary>
+		private void EnsureThumbnailDecodeWorker()
+		{
+			if (this._thumbnailDecodeRunning)
+			{
+				return;
+			}
+			this._thumbnailDecodeRunning = true;
+			System.Threading.Tasks.Task.Run(new Action(this.ThumbnailDecodeWorkerLoop));
+		}
+
+		/// <summary>
+		/// Drains the decode queue one file at a time, on a thread pool thread.
+		///
+		/// This is the other half of the "too many thumbnails" fix (the first half
+		/// is list virtualization): decoding used to run inline on the UI thread,
+		/// one BeginInit/EndInit pass per slide for the WHOLE deck in a single
+		/// layout burst, and a few hundred slides held the overlay frozen for
+		/// seconds. Here each decode is a few milliseconds on a worker, and the
+		/// results are marshalled back at Background priority so they can never
+		/// preempt a frame of an animation.
+		///
+		/// BitmapImage is built and frozen entirely on the worker: a frozen image
+		/// has no dispatcher ties, so assigning it from the dispatched callback is
+		/// free, and its native pixels can be reclaimed the moment no SlideItem
+		/// references it.
+		/// </summary>
+		private void ThumbnailDecodeWorkerLoop()
+		{
+			while (true)
+			{
+				ThumbnailDecodeWork work;
+				lock (this._thumbnailDecodeGate)
+				{
+					if (this._thumbnailDecodeQueue.Count == 0)
+					{
+						this._thumbnailDecodeRunning = false;
+						return;
+					}
+					work = this._thumbnailDecodeQueue.Dequeue();
+				}
+
+				BitmapImage image = MainWindow.DecodeThumbnailFile(work.FilePath, work.DecodeWidth);
+
+				SyntacticSugar.CurrentDispatcherBeginInvoke(DispatcherPriority.Background, new Action(delegate
+				{
+					// A generation that has moved on means this list was rebuilt or
+					// released while the decode was in flight. The entry - and the
+					// collection holding it - are no longer on screen; drop the
+					// result and let it be collected.
+					if (work.Generation != this._thumbnailGeneration)
+					{
+						return;
+					}
+
+					work.Item.BitmapImage = image;
+					work.Item.IsPptThumbnail = "True";
+				}));
+			}
+		}
+
+		/// <summary>
+		/// Decodes one thumbnail from disk at the given pixel width.
 		///
 		/// The files PowerPoint exports are full slide frames; decoded whole, one
-		/// is several megabytes of pixels for a box a hundred or so DIPs across,
-		/// and a twenty-eight page deck pinned all of them in memory at once -
-		/// which is what "the program eats memory and does not give it back"
-		/// was. DecodePixelWidth only ever downscales, so every image is decoded
-		/// to twice the entry box - enough to stay sharp through a width change,
-		/// and a fraction of the footprint.
+		/// is several megabytes of pixels for a box a hundred or so DIPs across.
+		/// DecodePixelWidth only ever downscales, so every image is decoded to
+		/// twice the entry box - enough to stay sharp through a width change, and
+		/// a fraction of the footprint.
 		///
-		/// The result is frozen: it has no dispatcher ties, so it can be touched
-		/// from the export thread's dispatches and its native pixels can be
-		/// reclaimed the moment no SlideItem references it.
+		/// OnLoad releases the file handle at decode time rather than holding the
+		/// backing file open until the app exits, and the result is frozen so it
+		/// can cross threads.
+		///
+		/// Runs on the worker thread; the caller reads the width off the UI thread
+		/// when the work is queued (see QueueThumbnailDecode).
 		/// </summary>
-		private BitmapImage DecodeThumbnailAtDisplaySize(string filePath)
+		private static BitmapImage DecodeThumbnailFile(string filePath, int decodeWidth)
 		{
-			BitmapImage image = new BitmapImage();
-			image.BeginInit();
-			// The entry box is the slide thumbnail width minus its page number
-			// column; twice that, floored at a size that keeps a one-slide deck
-			// from decoding a two-pixel blur, capped so a very wide tier cannot
-			// blow the budget the cap exists to keep.
-			double entryWidth = Math.Max(1.0, this.SlideThumbnailWidth - this.SlideThumbnailNumberColumn);
-			image.DecodePixelWidth = (int)Math.Min(768.0, Math.Ceiling(Math.Max(240.0, 2.0 * entryWidth)));
-			// OnLoad releases the file handle at decode time rather than holding
-			// the backing file open until the app exits.
-			image.CacheOption = BitmapCacheOption.OnLoad;
-			image.UriSource = new Uri(filePath);
-			image.EndInit();
-			image.Freeze();
-			return image;
+			try
+			{
+				BitmapImage image = new BitmapImage();
+				image.BeginInit();
+				image.DecodePixelWidth = decodeWidth;
+				image.CacheOption = BitmapCacheOption.OnLoad;
+				image.UriSource = new Uri(filePath);
+				image.EndInit();
+				image.Freeze();
+				return image;
+			}
+			catch (Exception ex)
+			{
+				// A file that vanished between export and decode (or a half-written
+				// one) must not take the worker down: the entry keeps its ring and
+				// the next analysis batch re-queues it.
+				Log.WriteDebug("thumbnail decode failed: " + ex.Message);
+				return null;
+			}
 		}
 
 		private void CreateSlideItem(int index, string filePath)
 		{
-			bool flag = !string.IsNullOrEmpty(filePath);
+			// The bitmap is not decoded here any more. The entry is created with the
+			// loading placeholder and the file is handed to the background decode
+			// queue; the picture arrives through a dispatched callback. See the
+			// background decoding block for why.
 			SlideItem slideItem = new SlideItem
 			{
 				Index = index,
-				IsPptThumbnail = flag.ToString(),
-				BitmapImage = (flag ? this.DecodeThumbnailAtDisplaySize(filePath) : null)
+				IsPptThumbnail = "False"
 			};
 			this.SlideItems.Add(slideItem);
+
+			if (!string.IsNullOrEmpty(filePath))
+			{
+				this.QueueThumbnailDecode(slideItem, filePath);
+			}
 		}
 
 		private void UpdateTimerTick(object sender, EventArgs e)
@@ -2302,6 +2525,10 @@ namespace SimplePPSX
 			SyntacticSugar.TryCatchAction(delegate
 			{
 				this._releaseTimer.Stop();
+				// Kill any decode still queued for the show that just ended, before
+				// the entries themselves go: a worker chewing through a finished
+				// deck's files is work nobody benefits from.
+				this.InvalidateThumbnailDecodes();
 				this.ReleaseThumbnailImages();
 				this.CancelSubscribeSelectionChangedEvent();
 				this.SlideItems = null;

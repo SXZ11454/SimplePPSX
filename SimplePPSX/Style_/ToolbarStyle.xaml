@@ -2,6 +2,7 @@
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:spx="clr-namespace:SimplePPSX"
+	xmlns:loc="clr-namespace:SimplePPSX"
 	xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls">
 
 	<!-- Decides which of a thumbnail entry's two columns is the fixed
@@ -132,49 +133,41 @@
 						<!-- The pale plate the bar runs inside, with the same 2px
 							#666 frame every floating panel carries (the eraser
 							menu's values row, the colour grid, the thumbnail
-							dividers). It used to be the one frameless surface
-							on the bar, which is what made it read as a groove
-							instead of a panel.
-							The accent fill and the untravelled part are drawn on top of
-							this rather than being the whole bar, so the track still reads as a
-							groove wrapped in a light background instead of two loose
-							strips floating on the panel. -->
-						<Border Height="26" VerticalAlignment="Center"
+							dividers). It is as tall as the handle (34): the drag
+							area behind the handle and the handle itself are one
+							height, per the user's ruling, so the groove reads as
+							the handle's own bed rather than a thinner strip
+							beneath it. -->
+						<Border Height="34" VerticalAlignment="Center"
 								Background="{DynamicResource ToolbarTrackPlateBrush}"
 								BorderBrush="#FF666666" BorderThickness="2"
 								SnapsToDevicePixels="True" />
 
-						<!-- The done tick.
-						     Centred on the BAR, not on the handle, so it reads as "this is
-						     finished" rather than as another handle state. Black, because the
-						     handle is white and the accent fill can be light or dark depending
-						     on the user's accent colour, so neither white nor the accent is
-						     guaranteed to read on top of it.
-
-						     Visibility is driven from code (BottomArea.HookEraserSliderDrag
-						     -> UpdateEraserDoneTick) because "the value has reached
-						     Maximum" is a comparison, and a Style trigger can only match an
-						     exact value. -->
-						<Path x:Name="EraserDoneTick" Visibility="Collapsed"
-							  Data="M 4,10 L 8.5,14.5 L 16,6"
-							  Stroke="Black" StrokeThickness="2.5"
-							  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-							  Width="20" Height="20" Stretch="Uniform"
-							  HorizontalAlignment="Center" VerticalAlignment="Center"
-							  SnapsToDevicePixels="True" IsHitTestVisible="False" />
+						<!-- The hint, INSIDE the drag area. It used to sit above the
+						     slider as a separate row; the user asked for it inside the
+						     groove instead. It is declared before the Track, so the
+						     accent fill wipes over it as the handle travels - the part
+						     already travelled reads as covered ground. -->
+						<TextBlock Text="{loc:Loc EraserHint}"
+								   FontFamily="Microsoft YaHei UI"
+								   FontSize="11" Foreground="#FF666666"
+								   HorizontalAlignment="Center" VerticalAlignment="Center"
+								   Margin="8,0,8,0" TextTrimming="CharacterEllipsis"
+								   SnapsToDevicePixels="True" IsHitTestVisible="False" />
 
 						<!-- PART_Track is the only part WPF's Slider binds to itself:
 						     it pushes Minimum / Maximum / Value into it, and reads the
 						     handle's drag back out of it. -->
 						<Track x:Name="PART_Track" Height="34" VerticalAlignment="Center">
-							<!-- the accent already travelled -->
+							<!-- the accent already travelled: as tall as the handle,
+							     so the fill and the handle are one height. -->
 							<Track.DecreaseRepeatButton>
 								<RepeatButton Command="Slider.DecreaseLarge"
 											  Focusable="False" IsTabStop="False"
 											  Background="Transparent">
 									<RepeatButton.Template>
 										<ControlTemplate TargetType="{x:Type RepeatButton}">
-											<Border Height="14" VerticalAlignment="Center"
+											<Border Height="34" VerticalAlignment="Center"
 													Background="{DynamicResource SystemControlHighlightAccentBrush}"
 													SnapsToDevicePixels="True" />
 										</ControlTemplate>
@@ -192,10 +185,31 @@
 											     darker accent while the mouse was held on it. The
 											     half was removed earlier (holding the slider changes
 											     nothing, the state of the action is shown once, at
-											     the end, by the tick in the middle of the bar), and
-											     the outline was brought up to 2px so the handle
-											     matches the panels around it. -->
+											     the end), and the outline was brought up to 2px so
+											     the handle matches the panels around it. -->
 												<Border Background="#FFFFFFFF" BorderBrush="#FF666666" BorderThickness="2" />
+												<!-- The done tick, ON THE HANDLE. It used to sit
+												     centred on the bar; the user asked for it on the
+												     handle, where "this is finished" reads as a state
+												     of the thing being dragged. Black, because the
+												     handle is white and the accent fill can be light
+												     or dark, so neither white nor the accent is
+												     guaranteed to read on top of it.
+
+												     Visibility is driven from code
+												     (BottomArea.HookEraserSliderDrag ->
+												     UpdateEraserDoneTick, which finds the Thumb off
+												     PART_Track and this Path in the thumb's own
+												     template) because "the value has reached
+												     Maximum" is a comparison, and a Style trigger
+												     can only match an exact value. -->
+												<Path x:Name="EraserDoneTick" Visibility="Collapsed"
+													  Data="M 4,10 L 8.5,14.5 L 16,6"
+													  Stroke="Black" StrokeThickness="2.5"
+													  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+													  Width="20" Height="20" Stretch="Uniform"
+													  HorizontalAlignment="Center" VerticalAlignment="Center"
+													  SnapsToDevicePixels="True" IsHitTestVisible="False" />
 											</Grid>
 										</ControlTemplate>
 									</Thumb.Template>
@@ -208,7 +222,7 @@
 											  Background="Transparent">
 									<RepeatButton.Template>
 										<ControlTemplate TargetType="{x:Type RepeatButton}">
-											<Border Height="14" VerticalAlignment="Center"
+											<Border Height="34" VerticalAlignment="Center"
 													Background="Transparent"
 													SnapsToDevicePixels="True" />
 										</ControlTemplate>
@@ -664,7 +678,29 @@
 		<Setter Property="BorderThickness" Value="0" />
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="FocusVisualStyle" Value="{x:Null}" />
-		<Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+		<!--
+		  Virtualization is ON, and it has to stay on.
+
+		  CanContentScroll used to be False here, which reads as "smooth pixel
+		  scrolling" but costs WPF's ListBox its UI virtualization: with pixel
+		  scrolling the whole panel is one laid-out surface, so every entry of a
+		  several-hundred-slide deck was realised at once - hundreds of item
+		  containers, images and text all on the UI thread at open time. That is
+		  what "too many thumbnails drags the UI thread and eventually crashes"
+		  was.
+
+		  VirtualizingPanel.ScrollUnit=Pixel keeps the smoothness CanContentScroll
+		  False was bought for: the panel still scrolls in pixels, but only the
+		  entries that are actually on (or near) the screen are realised, and
+		  Recycling reuses their containers as they pass. The bitmaps behind the
+		  entries are decoded off the UI thread on demand (MainWindow's decode
+		  queue); an entry whose picture has not landed yet shows the ProgressRing
+		  placeholder.
+		-->
+		<Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+		<Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+		<Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+		<Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
 		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
 		<!-- The scrollbar is SHOWN, not hidden: a deck of thirty slides gives no
 		     other indication that there is anything below the fold, and on a touch

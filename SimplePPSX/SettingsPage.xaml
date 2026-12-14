@@ -220,6 +220,19 @@
                 <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,0"
                            Text="{loc:Loc IdleOpacityDesc}" />
 
+                <!-- ============ panel extension ============ -->
+                <TextBlock Text="{loc:Loc SectionPanels}" FontSize="20" FontWeight="SemiBold" Margin="0,32,0,8" />
+                <TextBlock Text="{loc:Loc PanelExpandLabel}" Style="{StaticResource SectionRowTitle}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <mah:NumericUpDown x:Name="PanelExpandPercentBox"
+                                      Width="120"
+                                      Minimum="10" Maximum="100" Interval="5"
+                                      ValueChanged="PanelExpandPercentBox_ValueChanged" />
+                    <TextBlock Text="%" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="15" />
+                </StackPanel>
+                <TextBlock FontSize="12" Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="{loc:Loc PanelExpandDesc}" />
+
                 <!-- ============ logs ============ -->
                 <TextBlock Text="{loc:Loc SectionLogs}" FontSize="20" FontWeight="SemiBold" Margin="0,32,0,8" />
                 <TextBlock Text="{loc:Loc LogEnabledLabel}" Style="{StaticResource SectionRowTitle}" />

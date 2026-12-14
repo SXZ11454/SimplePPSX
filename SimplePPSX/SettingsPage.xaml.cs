@@ -2,6 +2,9 @@ using System;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 using MahApps.Metro.Controls;
 
 namespace SimplePPSX
@@ -34,6 +37,7 @@ namespace SimplePPSX
 			this.DataContext = this;
 
 			this.LoadValues();
+			this.HookComboBoxDropdowns();
 
 			this._loading = false;
 		}
@@ -42,6 +46,118 @@ namespace SimplePPSX
 		internal void Attach(SettingsWindow owner)
 		{
 			this._owner = owner;
+		}
+
+		// ================= dropdowns: touch-proofing =================
+
+		/// <summary>
+		/// Hooks every ComboBox on the page so its dropdown behaves on a touch
+		/// screen. Two faults were reported with these dropdowns, and both trace
+		/// back to how a WPF ComboBox holds the MOUSE for as long as its dropdown
+		/// stands - the dropdown is a separate Popup window, and the box keeps a
+		/// subtree-wide mouse capture over it:
+		///
+		///   - Touching OUTSIDE the open dropdown (or touch-dragging inside it)
+		///     closes it, but on a stylus device that close can race the input
+		///     promotion and leave the capture held by a popup that no longer
+		///     exists. Every later press is then swallowed by a capture nothing
+		///     owns: the whole window reads as frozen - "the dropdown vanished and
+		///     nothing else can be clicked" - until the app is restarted.
+		///   - The list inside the dropdown had no touch panning of its own, so a
+		///     drag meant to scroll it was promoted into mouse events instead -
+		///     which is also how a scroll turned into a selection and a close.
+		///
+		/// So each box gets two hooks. On open, the popup's ScrollViewer is given
+		/// a PanningMode, and touch drags scroll the list as touches rather than
+		/// as mouse. On close, one Background-priority pass releases any mouse
+		/// capture still standing, so the window can never stay seized by a
+		/// capture whose owner is gone.
+		/// </summary>
+		private void HookComboBoxDropdowns()
+		{
+			ComboBox[] boxes =
+			{
+				this.ThumbnailExportComboBox,
+				this.ThemeComboBox,
+				this.LanguageComboBox,
+				this.LogCleanComboBox
+			};
+			foreach (ComboBox box in boxes)
+			{
+				box.DropDownOpened += this.ComboBox_DropDownOpened;
+				box.DropDownClosed += this.ComboBox_DropDownClosed;
+			}
+		}
+
+		private void ComboBox_DropDownOpened(object sender, EventArgs e)
+		{
+			ComboBox box = sender as ComboBox;
+			if (box == null)
+			{
+				return;
+			}
+
+			// The popup part is named PART_Popup in the ComboBox template. Its
+			// CONTENT lives in a visual tree of its own (a popup is its own
+			// window), so the ScrollViewer is looked up from the popup's child,
+			// and the lookup is redone on every open - the popup's tree only
+			// exists while the dropdown is up.
+			object popup = null;
+			if (box.Template != null)
+			{
+				popup = box.Template.FindName("PART_Popup", box);
+			}
+			System.Windows.Controls.Primitives.Popup named = popup as System.Windows.Controls.Primitives.Popup;
+			DependencyObject popupRoot = named != null ? named.Child : (popup as DependencyObject);
+			if (popupRoot == null)
+			{
+				return;
+			}
+
+			ScrollViewer viewer = popupRoot as ScrollViewer ?? FindDescendant<ScrollViewer>(popupRoot);
+			if (viewer != null)
+			{
+				// VerticalOnly: a list scrolls up and down, and a horizontal
+				// component in the gesture must not be eaten by the pan.
+				viewer.PanningMode = PanningMode.VerticalOnly;
+			}
+		}
+
+		private void ComboBox_DropDownClosed(object sender, EventArgs e)
+		{
+			ComboBox box = sender as ComboBox;
+			if (box == null)
+			{
+				return;
+			}
+
+			// At Background priority: after WPF's own close bookkeeping has run,
+			// so this only ever mops up what the close left behind. The guard
+			// keeps an intentional re-open (a fast second tap) from having its
+			// capture torn away.
+			box.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+			{
+				if (!box.IsDropDownOpen && Mouse.Captured != null)
+				{
+					Mouse.Capture(null);
+				}
+			}));
+		}
+
+		/// <summary>First descendant of the given type in the visual tree, depth first.</summary>
+		private static T FindDescendant<T>(DependencyObject root) where T : DependencyObject
+		{
+			int count = VisualTreeHelper.GetChildrenCount(root);
+			for (int i = 0; i < count; i++)
+			{
+				DependencyObject child = VisualTreeHelper.GetChild(root, i);
+				T match = child as T ?? FindDescendant<T>(child);
+				if (match != null)
+				{
+					return match;
+				}
+			}
+			return null;
 		}
 
 		// ================= load =================
@@ -59,6 +175,7 @@ namespace SimplePPSX
 			this.RefreshLogSizeText();
 			this.SidebarsIdleSecondsBox.Value = ViewHelper.SidebarsIdleSeconds;
 			this.SidebarsIdleOpacityBox.Value = ViewHelper.SidebarsIdleOpacityPercent;
+			this.PanelExpandPercentBox.Value = ViewHelper.PanelExpandPercent;
 
 			double percent = ToolbarAppearance.OpacityPercent;
 			this.OpacitySlider.Value = percent;
@@ -300,6 +417,23 @@ namespace SimplePPSX
 				return;
 			}
 			ViewHelper.SidebarsIdleOpacityPercent = percent;
+		}
+
+		private void PanelExpandPercentBox_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double?> e)
+		{
+			if (this._loading || this.PanelExpandPercentBox.Value == null)
+			{
+				return;
+			}
+			int percent = (int)Math.Round(this.PanelExpandPercentBox.Value.Value);
+			if (percent == ViewHelper.PanelExpandPercent)
+			{
+				return;
+			}
+			// Written straight to the config; the open path re-reads it on every
+			// open (MainWindow.ThumbnailPanelCapHeight), so the next panel opens
+			// with the new cap and nothing else has to be told.
+			ViewHelper.PanelExpandPercent = percent;
 		}
 
 		// ================= logs =================

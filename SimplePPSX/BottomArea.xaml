@@ -96,99 +96,99 @@
                 <VisualState x:Name="Adaptive0">
                     <Storyboard>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ToolButtonStrip" Storyboard.TargetProperty="(FrameworkElement.Height)">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="38" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="38" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="CollapsedBar" Storyboard.TargetProperty="(FrameworkElement.Height)">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="19" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="19" />
                         </DoubleAnimationUsingKeyFrames>
                         <!-- The folded key's glyph is 1.5x every other icon on the
                              bar, on the user's instruction: the button is the
                              only thing on screen, it is half as tall, so the
                              glyph carries it. -->
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExpandIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="24" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="24" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SelectIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="16" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="16" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PenIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="16" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="16" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="EraserIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="16" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="16" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="CollapseIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="16" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="16" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExpandIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="16" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="16" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExitIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="16" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="16" />
                         </DoubleAnimationUsingKeyFrames>
                     </Storyboard>
                 </VisualState>
                 <VisualState x:Name="Adaptive1440">
                     <Storyboard>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ToolButtonStrip" Storyboard.TargetProperty="(FrameworkElement.Height)">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="54" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="54" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="CollapsedBar" Storyboard.TargetProperty="(FrameworkElement.Height)">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="27" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="27" />
                         </DoubleAnimationUsingKeyFrames>
                         <!-- 1.5x: see Adaptive0. -->
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExpandIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="33" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="33" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SelectIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="22" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="22" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PenIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="22" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="22" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="EraserIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="22" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="22" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="CollapseIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="22" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="22" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExpandIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="22" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="22" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExitIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="22" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="22" />
                         </DoubleAnimationUsingKeyFrames>
                     </Storyboard>
                 </VisualState>
                 <VisualState x:Name="Adaptive3800">
                     <Storyboard>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ToolButtonStrip" Storyboard.TargetProperty="(FrameworkElement.Height)">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="90" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="90" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="CollapsedBar" Storyboard.TargetProperty="(FrameworkElement.Height)">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="45" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="45" />
                         </DoubleAnimationUsingKeyFrames>
                         <!-- 1.5x: see Adaptive0. -->
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExpandIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="54" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="54" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="SelectIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="36" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="36" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PenIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="36" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="36" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="EraserIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="36" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="36" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="CollapseIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="36" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="36" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExpandIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="36" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="36" />
                         </DoubleAnimationUsingKeyFrames>
                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="ExitIcon" Storyboard.TargetProperty="FontSize">
-                            <EasingDoubleKeyFrame KeyTime="0" Value="36" />
+                            <LinearDoubleKeyFrame KeyTime="0" Value="36" />
                         </DoubleAnimationUsingKeyFrames>
                     </Storyboard>
                 </VisualState>

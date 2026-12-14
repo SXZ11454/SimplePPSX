@@ -5,8 +5,7 @@ using System.Windows.Controls;
 namespace SimplePPSX
 {
 	/// <summary>
-	/// Right toolbar, horizontal variant (Office 2016 and newer). Show and hide are
-	/// MainWindow's job (ToolbarAnimation).
+	/// Right toolbar. Show and hide are MainWindow's job (ToolbarAnimation).
 	/// </summary>
 	public partial class RightBottomArea : UserControl
 	{
